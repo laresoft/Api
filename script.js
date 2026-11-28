@@ -287,6 +287,7 @@ const bienvenidaTitulo = document.getElementById('bienvenida-titulo');
 const bienvenidaMensaje = document.getElementById('bienvenida-mensaje');
 const btnBienvenidaContinuar = document.getElementById('btn-bienvenida-continuar');
 const modalConfirmarCierre = document.getElementById('modal-confirmar-cierre');
+const confirmarCierreMensaje = document.getElementById('confirmar-cierre-mensaje');
 const btnConfirmarCierre = document.getElementById('btn-confirmar-cierre');
 const btnCancelarCierre = document.getElementById('btn-cancelar-cierre');
 const modalPerfil = document.getElementById('modal-perfil');
@@ -597,6 +598,8 @@ btnBienvenidaContinuar.addEventListener('click', () => {
 let sesionPendiente = null;
 
 function abrirConfirmarCierre() {
+  const nombre = usuarioNombre || usuarioCorreo || 'Usuario';
+  confirmarCierreMensaje.textContent = `¿Seguro deseas salir de Cuentas (${nombre})?`;
   modalConfirmarCierre.classList.remove('oculto');
   btnCancelarCierre.focus();
 }
