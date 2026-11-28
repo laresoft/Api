@@ -364,6 +364,19 @@
     </div>
   </div>
 
+  <!-- Confirmación antes de cerrar sesión -->
+  <div id="modal-confirmar-cierre" class="oculto" role="dialog" aria-modal="true" aria-labelledby="confirmar-cierre-titulo">
+    <div class="modal-contenido">
+      <div class="modal-icono">🚪</div>
+      <h2 id="confirmar-cierre-titulo">¿Cerrar sesión?</h2>
+      <p id="confirmar-cierre-mensaje">¿Seguro que querés salir de Cuentas?</p>
+      <div class="modal-acciones">
+        <button type="button" id="btn-confirmar-cierre">Sí, cerrar sesión</button>
+        <button type="button" id="btn-cancelar-cierre" class="btn-secundario">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Ajustes: cambiar contraseña y huella sin salir de la app -->
   <div id="modal-perfil" class="oculto" role="dialog" aria-modal="true" aria-labelledby="perfil-titulo">
     <div class="modal-contenido modal-perfil-contenido">

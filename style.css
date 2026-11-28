@@ -591,6 +591,24 @@ button:disabled {
   font-size: 0.95rem;
 }
 
+/* Confirmación de cierre: dos botones lado a lado */
+.modal-acciones {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-acciones button {
+  flex: 1;
+}
+
+.btn-peligro {
+  background: #c0392b;
+}
+
+.btn-peligro:hover {
+  background: #a93226;
+}
+
 /* Perfil: modal para cambiar contraseña */
 #modal-perfil {
   position: fixed;
@@ -905,6 +923,7 @@ button:disabled {
   }
 
   #modal-bienvenida,
+  #modal-confirmar-cierre,
   #modal-perfil {
     background: rgba(0, 0, 0, 0.75);
   }

@@ -87,8 +87,8 @@ Cada `git push` actualiza la app automáticamente. Si cambiás `JWT_SECRET`, las
 1. Abrí la URL (o la APK) y clic en **¿No tenés cuenta? Registrate**.
 2. Ingresá email y contraseña (mínimo 6 caracteres) → **Crear cuenta**.
 3. Cada persona ve su propio balance, gastos e ingresos.
-4. **Cerrar sesión** está arriba a la derecha, al lado del nombre.
-5. Para cambiar la contraseña, abrí **Perfil** (en el encabezado), ingresá la actual y la nueva dos veces. Los botones **👁️ Ver / 🙈 Ocultar** sirven para revisar lo escrito.
+4. **Cerrar** está en la barra inferior. Al tocarlo aparece un modal para confirmar: **Sí, cerrar sesión** o **Cancelar**.
+5. Para cambiar la contraseña, abrí **Ajustes** (en la barra inferior), ingresá la actual y la nueva dos veces. Los botones **👁️ Ver / 🙈 Ocultar** sirven para revisar lo escrito.
 
 La sesión queda guardada en el dispositivo 30 días. Si otra persona usa el mismo celular, debe cerrar sesión e iniciar con su cuenta.
 
@@ -96,7 +96,7 @@ La sesión queda guardada en el dispositivo 30 días. Si otra persona usa el mis
 
 Después de entrar (y de cerrar el modal de bienvenida) aparece una vista de inicio con la descripción de la aplicación (texto justificado) y tres accesos: **Gastos**, **Ingresos** y **Balance**. Cada acceso abre solo esa parte. El encabezado fijo muestra solo el título, sin nombre de usuario, y cambia según la vista: `Gastos`, `Ingresos`, `Balance Financiero` o `Servicios`; al volver al inicio (o al login) recupera `💰 Control de Gastos e Ingresos`.
 
-Abajo queda una barra fija con el mismo estilo del encabezado y cuatro botones: **Inicio**, **Servicios**, **Ajustes** y **Cerrar**. Está en todas las vistas mientras haya sesión. **Servicios** muestra los accesos a Gastos, Ingresos y Balance; **Ajustes** abre el modal de contraseña y huella (antes se llamaba Perfil). Los encabezados de lista llevan iconos SVG: círculo rojo con flecha hacia abajo en **Gastos**, verde con flecha hacia arriba en **Ingresos** y una balanza con plato rojo y verde en **Balance Financiero**.
+Abajo queda una barra fija con el mismo estilo del encabezado y cuatro botones: **Inicio**, **Servicios**, **Ajustes** y **Cerrar**. Está en todas las vistas mientras haya sesión. **Cerrar** abre un modal igual al de bienvenida con **🚪 ¿Cerrar sesión?**, **Sí, cerrar sesión** y **Cancelar** (también se puede tocar fuera o `Esc`). **Servicios** muestra los accesos a Gastos, Ingresos y Balance; **Ajustes** abre el modal de contraseña y huella (antes se llamaba Perfil). Los encabezados de lista llevan iconos SVG: círculo rojo con flecha hacia abajo en **Gastos**, verde con flecha hacia arriba en **Ingresos** y una balanza con plato rojo y verde en **Balance Financiero**.
 
 ### Ahorro y Fondo Emergencia
 
@@ -151,7 +151,7 @@ La PWA ya está preparada (`manifest.webmanifest`, `sw.js`, iconos). La forma re
 
 El workflow regenera el proyecto Android, aplica el parche de WebAuthn desde `scripts/parchear-android.js`, firma con un keystore guardado como secrets y deja el APK firmado. No hace falta JDK ni SDK en tu PC.
 
-> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v41`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias.
+> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v42`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias.
 
 ### Huella y WebAuthn en la APK
 

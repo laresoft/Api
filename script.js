@@ -286,6 +286,9 @@ const modalBienvenida = document.getElementById('modal-bienvenida');
 const bienvenidaTitulo = document.getElementById('bienvenida-titulo');
 const bienvenidaMensaje = document.getElementById('bienvenida-mensaje');
 const btnBienvenidaContinuar = document.getElementById('btn-bienvenida-continuar');
+const modalConfirmarCierre = document.getElementById('modal-confirmar-cierre');
+const btnConfirmarCierre = document.getElementById('btn-confirmar-cierre');
+const btnCancelarCierre = document.getElementById('btn-cancelar-cierre');
 const modalPerfil = document.getElementById('modal-perfil');
 const perfilNombre = document.getElementById('perfil-nombre');
 const perfilEmail = document.getElementById('perfil-email');
@@ -545,6 +548,7 @@ function cerrarSesion(mensaje = '') {
   usuarioNombre = '';
   usuarioCorreo = '';
   modalBienvenida.classList.add('oculto');
+  modalConfirmarCierre.classList.add('oculto');
   cerrarPerfil(false);
   olvide.classList.add('oculto');
   restablecer.classList.add('oculto');
@@ -591,6 +595,25 @@ btnBienvenidaContinuar.addEventListener('click', () => {
 });
 
 let sesionPendiente = null;
+
+function abrirConfirmarCierre() {
+  modalConfirmarCierre.classList.remove('oculto');
+  btnCancelarCierre.focus();
+}
+
+function cerrarConfirmarCierre() {
+  modalConfirmarCierre.classList.add('oculto');
+}
+
+btnConfirmarCierre.addEventListener('click', () => {
+  cerrarConfirmarCierre();
+  cerrarSesion('Sesión cerrada. Ingresá para continuar.');
+});
+
+btnCancelarCierre.addEventListener('click', cerrarConfirmarCierre);
+modalConfirmarCierre.addEventListener('click', (e) => {
+  if (e.target === modalConfirmarCierre) cerrarConfirmarCierre();
+});
 
 btnAlternarAuth.addEventListener('click', () => {
   mostrandoRegistro = !mostrandoRegistro;
@@ -748,9 +771,7 @@ formRegistro.addEventListener('submit', async (e) => {
   }
 });
 
-btnCerrar.addEventListener('click', () => {
-  cerrarSesion('Sesión cerrada. Ingresá para continuar.');
-});
+btnCerrar.addEventListener('click', abrirConfirmarCierre);
 
 btnAjustes.addEventListener('click', abrirPerfil);
 btnCerrarPerfil.addEventListener('click', () => cerrarPerfil());
@@ -758,7 +779,9 @@ modalPerfil.addEventListener('click', (e) => {
   if (e.target === modalPerfil) cerrarPerfil();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !modalPerfil.classList.contains('oculto')) cerrarPerfil();
+  if (e.key !== 'Escape') return;
+  if (!modalConfirmarCierre.classList.contains('oculto')) cerrarConfirmarCierre();
+  else if (!modalPerfil.classList.contains('oculto')) cerrarPerfil();
 });
 
 // Ingresar con huella: al abrir la app se llama con automatico=true; el botón
