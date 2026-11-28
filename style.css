@@ -244,6 +244,7 @@ section h2.titulo-con-icono {
 .icono-gasto { color: #e74c3c; }
 .icono-ingreso { color: #27ae60; }
 .icono-balance { color: #6b7a88; }
+.icono-ajustes { color: #6b7a88; }
 
 .campo {
   margin-bottom: 15px;
@@ -758,34 +759,13 @@ button:disabled {
   background: #a93226;
 }
 
-/* Perfil: modal para cambiar contraseña */
-#modal-perfil {
-  position: fixed;
-  inset: 0;
-  background: rgba(20, 32, 45, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  z-index: 1000;
-}
-
-.modal-perfil-contenido {
-  max-width: 420px;
-  text-align: left;
-}
-
+/* Ajustes: sección con el mismo estilo que las demás */
 #btn-registrar-huella:disabled {
   color: #fff;
   font-weight: 700;
 }
 
-.modal-perfil-contenido h2 {
-  text-align: center;
-}
-
-.modal-contenido .perfil-nombre {
+#ajustes .perfil-nombre {
   margin: 0 0 6px;
   text-align: center;
   font-size: 1.6rem;
@@ -794,16 +774,12 @@ button:disabled {
   word-break: break-word;
 }
 
-.modal-contenido .perfil-email {
+#ajustes .perfil-email {
   margin: 0 0 18px;
   text-align: center;
   font-size: 0.95rem;
   color: #555;
   word-break: break-word;
-}
-
-.modal-perfil-contenido .btn-secundario {
-  margin-top: 10px;
 }
 
 .seccion-ajustes {
@@ -911,7 +887,7 @@ button:disabled {
   section h2,
   .modal-contenido h2,
   .modal-contenido p strong,
-  .modal-contenido .perfil-nombre,
+  #ajustes .perfil-nombre,
   .seccion-ajustes h3,
   optgroup,
   .btn-ver-contra {
@@ -923,7 +899,8 @@ button:disabled {
     border-color: #34424f;
   }
 
-  .icono-balance {
+  .icono-balance,
+  .icono-ajustes {
     color: #9aa7b4;
   }
 
@@ -931,7 +908,7 @@ button:disabled {
   .recordar,
   .texto-ayuda,
   .modal-contenido p,
-  .modal-contenido .perfil-email {
+  #ajustes .perfil-email {
     color: #c2cdd8;
   }
 
@@ -1085,8 +1062,7 @@ button:disabled {
   }
 
   #modal-bienvenida,
-  #modal-confirmar-cierre,
-  #modal-perfil {
+  #modal-confirmar-cierre {
     background: rgba(0, 0, 0, 0.75);
   }
 

@@ -88,15 +88,15 @@ Cada `git push` actualiza la app automáticamente. Si cambiás `JWT_SECRET`, las
 2. Ingresá email y contraseña (mínimo 6 caracteres) → **Crear cuenta**.
 3. Cada persona ve su propio balance, gastos e ingresos.
 4. **Cerrar** está en la barra inferior. Al tocarlo aparece un modal para confirmar: **Sí, cerrar sesión** o **Cancelar**.
-5. Para cambiar la contraseña, abrí **Ajustes** (en la barra inferior) y entrá a **Modificar Contraseña** (mismo formato que **Huella**). El teclado aparece recién cuando tocás un cuadro de texto, no al abrir el modal. Ingresá la actual y la nueva dos veces y tocá **Actualizar contraseña** (mismo estilo que **Registrar huella**). Los botones **👁️ Ver / 🙈 Ocultar** sirven para revisar lo escrito.
+5. Para cambiar la contraseña, abrí **Ajustes** (en la barra inferior) y entrá a **Modificar Contraseña** (mismo formato que **Huella**). El teclado aparece recién cuando tocás un cuadro de texto, no al abrir la sección. Ingresá la actual y la nueva dos veces y tocá **Actualizar contraseña** (mismo estilo que **Registrar huella**). Los botones **👁️ Ver / 🙈 Ocultar** sirven para revisar lo escrito.
 
 La sesión queda guardada en el dispositivo 30 días. Si otra persona usa el mismo celular, debe cerrar sesión e iniciar con su cuenta.
 
 ### Vista de inicio y navegación
 
-Después de entrar (y de cerrar el modal de bienvenida) aparece una vista de inicio con la descripción de la aplicación (texto justificado) y un **dashboard del mes actual** con dos gráficas de barras: **Resumen** (Ingresos, Gastos y Balance) y **Ahorro** (Ahorro y Fondo Emergencia). Los datos salen del mismo endpoint que Balance (`/balance`) y se actualizan al abrir la app y al volver a Inicio. Un balance negativo se dibuja en rojo con su valor absoluto y el número aparece con signo menos. Los accesos a **Gastos**, **Ingresos** y **Balance** están en **Servicios**. El encabezado fijo muestra solo el título, sin nombre de usuario, y cambia según la vista: `Gastos`, `Ingresos`, `Balance Financiero` o `Servicios`; al volver al inicio (o al login) recupera `💰 Control de Gastos e Ingresos`.
+Después de entrar (y de cerrar el modal de bienvenida) aparece una vista de inicio con la descripción de la aplicación (texto justificado) y un **dashboard del mes actual** con dos gráficas de barras: **Resumen** (Ingresos, Gastos y Balance) y **Ahorro** (Ahorro y Fondo Emergencia). Los datos salen del mismo endpoint que Balance (`/balance`) y se actualizan al abrir la app y al volver a Inicio. Un balance negativo se dibuja en rojo con su valor absoluto y el número aparece con signo menos. Los accesos a **Gastos**, **Ingresos** y **Balance** están en **Servicios**. El encabezado fijo muestra solo el título, sin nombre de usuario, y cambia según la vista: `Gastos`, `Ingresos`, `Balance Financiero`, `Servicios` o `Ajustes`; al volver al inicio (o al login) recupera `💰 Control de Gastos e Ingresos`.
 
-Abajo queda una barra fija con el mismo estilo del encabezado y cuatro botones: **Inicio**, **Servicios**, **Ajustes** y **Cerrar**. Está en todas las vistas mientras haya sesión. **Cerrar** abre un modal flotante y centrado, con el mismo estilo que el de bienvenida: **🚪 ¿Cerrar sesión?** y el texto **¿Seguro deseas salir de Cuentas, Nombre del usuario?** (el nombre va en negrita). Los botones **Sí, cerrar sesión** y **Cancelar** tienen el mismo tamaño (también se puede tocar fuera o `Esc`). **Servicios** muestra los accesos a Gastos, Ingresos y Balance; **Ajustes** abre el modal de contraseña y huella (antes se llamaba Perfil). Los encabezados de lista llevan iconos SVG: círculo rojo con flecha hacia abajo en **Gastos**, verde con flecha hacia arriba en **Ingresos** y una balanza con plato rojo y verde en **Balance Financiero**.
+Abajo queda una barra fija con el mismo estilo del encabezado y cuatro botones: **Inicio**, **Servicios**, **Ajustes** y **Cerrar**. Está en todas las vistas mientras haya sesión. **Cerrar** abre un modal flotante y centrado, con el mismo estilo que el de bienvenida: **🚪 ¿Cerrar sesión?** y el texto **¿Seguro deseas salir de Cuentas, Nombre del usuario?** (el nombre va en negrita). Los botones **Sí, cerrar sesión** y **Cancelar** tienen el mismo tamaño (también se puede tocar fuera o `Esc`). **Servicios** muestra los accesos a Gastos, Ingresos y Balance; **Ajustes** abre una sección con el mismo estilo que las demás: encabezado con icono ⚙️ y pie fijo visibles, sin botón **Cerrar** interno (antes era el modal llamado Perfil). Los encabezados de lista llevan iconos SVG: círculo rojo con flecha hacia abajo en **Gastos**, verde con flecha hacia arriba en **Ingresos** y una balanza con plato rojo y verde en **Balance Financiero**.
 
 ### Ahorro y Fondo Emergencia
 
@@ -114,9 +114,9 @@ La app sigue automáticamente el modo del celular: si activás el modo oscuro de
 
 En Android (APK), iPhone (PWA agregada desde Safari) y navegadores con WebAuthn aparece **👆 Ingresar con huella** en el login. Para activarlo:
 
-1. Entrá con tu contraseña y abrí **Perfil** → **👆 Registrar huella**.
+1. Entrá con tu contraseña y abrí **Ajustes** → **👆 Registrar huella**.
 2. Confirmá con la huella o el PIN del dispositivo.
-3. Desde entonces podés ingresar con **👆 Ingresar con huella**. En **Perfil** ves el estado **Registrado** y el botón **Quitar** para cada huella.
+3. Desde entonces podés ingresar con **👆 Ingresar con huella**. En **Ajustes** ves el estado **Registrado** y el botón **Quitar** para cada huella.
 
 En Android la interfaz habla solo de **Huella**: el cuadro del sistema puede pedir huella o PIN según el dispositivo.
 
@@ -159,9 +159,9 @@ El servidor publica la asociación en `https://cuentas-k956.onrender.com/.well-k
 
 La app también declara la asociación inversa: el parche agrega `asset_statements` a `strings.xml` y su `meta-data` al `AndroidManifest.xml`, apuntando al mismo `assetlinks.json` (tomado de `capacitor.config.json`). Sin ese paso Credential Manager rechaza el RP ID aunque el archivo del servidor esté bien.
 
-El parche nativo activa WebAuthn, verifica `getWebAuthenticationSupport()` y recarga la WebView para que `PublicKeyCredential` exista antes de que corra el `script.js`. El dispositivo necesita **Android System WebView 131 o superior** (actualizable desde Play Store), Google Play Services actualizado y una pantalla de bloqueo configurada. Si el WebView es viejo, en **Perfil** aparece *“Huella no disponible en este dispositivo…”* en vez de los botones; abriendo la web en Chrome con `?diag=1` se ven los motivos exactos. La contraseña sigue funcionando igual.
+El parche nativo activa WebAuthn, verifica `getWebAuthenticationSupport()` y recarga la WebView para que `PublicKeyCredential` exista antes de que corra el `script.js`. El dispositivo necesita **Android System WebView 131 o superior** (actualizable desde Play Store), Google Play Services actualizado y una pantalla de bloqueo configurada. Si el WebView es viejo, en **Ajustes** aparece *“Huella no disponible en este dispositivo…”* en vez de los botones; abriendo la web en Chrome con `?diag=1` se ven los motivos exactos. La contraseña sigue funcionando igual.
 
-En **Perfil**, la lista de huellas no muestra texto: solo el botón **Quitar** para cada una. Cuando hay al menos una huella registrada, el botón **👆 Registrar huella** pasa a decir **Registrado** y queda desactivado; si se quitan todas, vuelve a **👆 Registrar huella** y se activa. El servidor sigue guardando internamente el dispositivo, pero la interfaz no lo exhibe.
+En **Ajustes**, la lista de huellas no muestra texto: solo el botón **Quitar** para cada una. Cuando hay al menos una huella registrada, el botón **👆 Registrar huella** pasa a decir **Registrado** y queda desactivado; si se quitan todas, vuelve a **👆 Registrar huella** y se activa. El servidor sigue guardando internamente el dispositivo, pero la interfaz no lo exhibe.
 
 > El keystore de esta APK es nuevo: **desinstalá la APK anterior antes de instalar esta**. Android no permite actualizar una app firmada con otro certificado. Las huellas registradas con la firma anterior deben registrarse de nuevo.
 

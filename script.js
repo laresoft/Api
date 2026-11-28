@@ -290,10 +290,8 @@ const modalConfirmarCierre = document.getElementById('modal-confirmar-cierre');
 const confirmarCierreMensaje = document.getElementById('confirmar-cierre-mensaje');
 const btnConfirmarCierre = document.getElementById('btn-confirmar-cierre');
 const btnCancelarCierre = document.getElementById('btn-cancelar-cierre');
-const modalPerfil = document.getElementById('modal-perfil');
 const perfilNombre = document.getElementById('perfil-nombre');
 const perfilEmail = document.getElementById('perfil-email');
-const btnCerrarPerfil = document.getElementById('btn-cerrar-perfil');
 const seccionHuella = document.getElementById('seccion-huella');
 const btnRegistrarHuella = document.getElementById('btn-registrar-huella');
 const listaHuellas = document.getElementById('lista-huellas');
@@ -310,7 +308,8 @@ let hayHuellasRegistradas = false;
 const VISTAS = {
   gastos: ['registrar-gasto', 'lista-gastos'],
   ingresos: ['registrar-ingreso', 'lista-ingresos'],
-  balance: ['balance']
+  balance: ['balance'],
+  ajustes: ['ajustes']
 };
 
 // El encabezado fijo muestra el nombre de la vista activa; al salir vuelve al título original.
@@ -319,7 +318,8 @@ const TITULOS_HEADER = {
   servicios: 'Servicios',
   gastos: 'Gastos',
   ingresos: 'Ingresos',
-  balance: 'Balance Financiero'
+  balance: 'Balance Financiero',
+  ajustes: 'Ajustes'
 };
 
 function actualizarTituloHeader(nombre = 'inicio') {
@@ -475,15 +475,18 @@ btnFooterInicio.addEventListener('click', () => {
 });
 btnFooterServicios.addEventListener('click', () => mostrarVista('servicios'));
 
-function abrirPerfil() {
-  perfilNombre.textContent = usuarioNombre || usuarioCorreo || 'Usuario';
-  perfilEmail.textContent = usuarioCorreo || '—';
+function limpiarAjustes() {
   formContrasena.reset();
   mensajeContrasena.textContent = '';
   mensajeContrasena.classList.remove('ok');
+  mostrarMensajeHuella('');
   ocultarContrasenas();
-  modalPerfil.classList.remove('oculto');
-  btnAjustes.setAttribute('aria-expanded', 'true');
+}
+
+function abrirAjustes() {
+  limpiarAjustes();
+  perfilNombre.textContent = usuarioNombre || usuarioCorreo || 'Usuario';
+  perfilEmail.textContent = usuarioCorreo || '—';
   // El teclado debe abrirse al tocar un cuadro, no apenas se abre Ajustes.
   mostrarEstadoHuella();
   if (passkeysDisponibles()) {
@@ -492,17 +495,7 @@ function abrirPerfil() {
   } else {
     btnRegistrarHuella.classList.add('oculto');
   }
-}
-
-function cerrarPerfil(devolverFoco = true) {
-  modalPerfil.classList.add('oculto');
-  btnAjustes.setAttribute('aria-expanded', 'false');
-  formContrasena.reset();
-  mensajeContrasena.textContent = '';
-  mensajeContrasena.classList.remove('ok');
-  mostrarMensajeHuella('');
-  ocultarContrasenas();
-  if (devolverFoco) btnAjustes.focus();
+  mostrarVista('ajustes');
 }
 
 async function cargarHuellas() {
@@ -557,7 +550,7 @@ function cerrarSesion(mensaje = '') {
   usuarioCorreo = '';
   modalBienvenida.classList.add('oculto');
   modalConfirmarCierre.classList.add('oculto');
-  cerrarPerfil(false);
+  limpiarAjustes();
   olvide.classList.add('oculto');
   restablecer.classList.add('oculto');
   formLogin.reset();
@@ -790,15 +783,9 @@ formRegistro.addEventListener('submit', async (e) => {
 
 btnCerrar.addEventListener('click', abrirConfirmarCierre);
 
-btnAjustes.addEventListener('click', abrirPerfil);
-btnCerrarPerfil.addEventListener('click', () => cerrarPerfil());
-modalPerfil.addEventListener('click', (e) => {
-  if (e.target === modalPerfil) cerrarPerfil();
-});
+btnAjustes.addEventListener('click', abrirAjustes);
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (!modalConfirmarCierre.classList.contains('oculto')) cerrarConfirmarCierre();
-  else if (!modalPerfil.classList.contains('oculto')) cerrarPerfil();
+  if (e.key === 'Escape' && !modalConfirmarCierre.classList.contains('oculto')) cerrarConfirmarCierre();
 });
 
 // Ingresar con huella: al abrir la app se llama con automatico=true; el botón

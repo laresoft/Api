@@ -297,6 +297,53 @@
       <div id="resultado-balance"></div>
     </section>
 
+    <!-- Sección: Ajustes -->
+    <section id="ajustes" class="oculto">
+      <h2 id="perfil-titulo" class="titulo-con-icono">
+        <svg class="icono-seccion icono-ajustes" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span>Ajustes</span>
+      </h2>
+      <p id="perfil-nombre" class="perfil-nombre"></p>
+      <p class="perfil-email">Correo: <span id="perfil-email"></span></p>
+      <form id="form-contrasena" class="seccion-ajustes">
+        <h3>Modificar Contraseña</h3>
+        <div class="campo">
+          <label for="contra-actual">Contraseña actual:</label>
+          <div class="contra">
+            <input type="password" id="contra-actual" autocomplete="current-password" minlength="6" required>
+            <button type="button" class="btn-ver-contra" data-ver="contra-actual" aria-label="Ver contraseña">👁️ Ver</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="contra-nueva">Nueva contraseña (mínimo 6 caracteres):</label>
+          <div class="contra">
+            <input type="password" id="contra-nueva" autocomplete="new-password" minlength="6" required>
+            <button type="button" class="btn-ver-contra" data-ver="contra-nueva" aria-label="Ver contraseña">👁️ Ver</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="contra-confirmar">Confirmar nueva contraseña:</label>
+          <div class="contra">
+            <input type="password" id="contra-confirmar" autocomplete="new-password" minlength="6" required>
+            <button type="button" class="btn-ver-contra" data-ver="contra-confirmar" aria-label="Ver contraseña">👁️ Ver</button>
+          </div>
+        </div>
+        <button type="submit" id="btn-cambiar-contrasena" class="btn-secundario">Actualizar contraseña</button>
+      </form>
+      <p id="mensaje-contrasena" class="auth-mensaje"></p>
+      <div id="seccion-huella" class="seccion-ajustes oculto">
+        <h3>Huella</h3>
+        <p class="huella-explicacion">Entrá sin escribir la contraseña. Tu huella nunca sale del dispositivo.</p>
+        <p id="estado-huella" class="huella-estado oculto"></p>
+        <button type="button" id="btn-registrar-huella" class="btn-secundario">👆 Registrar huella</button>
+        <div id="lista-huellas" class="lista-huellas"></div>
+        <p id="mensaje-huella" class="auth-mensaje"></p>
+      </div>
+    </section>
+
   </main>
 
   <!-- Pantalla: pedir el enlace de recuperación -->
@@ -366,50 +413,6 @@
     </div>
   </div>
 
-  <!-- Ajustes: cambiar contraseña y huella sin salir de la app -->
-  <div id="modal-perfil" class="oculto" role="dialog" aria-modal="true" aria-labelledby="perfil-titulo">
-    <div class="modal-contenido modal-perfil-contenido">
-      <h2 id="perfil-titulo">Ajustes</h2>
-      <p id="perfil-nombre" class="perfil-nombre"></p>
-      <p class="perfil-email">Correo: <span id="perfil-email"></span></p>
-      <form id="form-contrasena" class="seccion-ajustes">
-        <h3>Modificar Contraseña</h3>
-        <div class="campo">
-          <label for="contra-actual">Contraseña actual:</label>
-          <div class="contra">
-            <input type="password" id="contra-actual" autocomplete="current-password" minlength="6" required>
-            <button type="button" class="btn-ver-contra" data-ver="contra-actual" aria-label="Ver contraseña">👁️ Ver</button>
-          </div>
-        </div>
-        <div class="campo">
-          <label for="contra-nueva">Nueva contraseña (mínimo 6 caracteres):</label>
-          <div class="contra">
-            <input type="password" id="contra-nueva" autocomplete="new-password" minlength="6" required>
-            <button type="button" class="btn-ver-contra" data-ver="contra-nueva" aria-label="Ver contraseña">👁️ Ver</button>
-          </div>
-        </div>
-        <div class="campo">
-          <label for="contra-confirmar">Confirmar nueva contraseña:</label>
-          <div class="contra">
-            <input type="password" id="contra-confirmar" autocomplete="new-password" minlength="6" required>
-            <button type="button" class="btn-ver-contra" data-ver="contra-confirmar" aria-label="Ver contraseña">👁️ Ver</button>
-          </div>
-        </div>
-        <button type="submit" id="btn-cambiar-contrasena" class="btn-secundario">Actualizar contraseña</button>
-      </form>
-      <p id="mensaje-contrasena" class="auth-mensaje"></p>
-      <div id="seccion-huella" class="seccion-ajustes oculto">
-        <h3>Huella</h3>
-        <p class="huella-explicacion">Entrá sin escribir la contraseña. Tu huella nunca sale del dispositivo.</p>
-        <p id="estado-huella" class="huella-estado oculto"></p>
-        <button type="button" id="btn-registrar-huella" class="btn-secundario">👆 Registrar huella</button>
-        <div id="lista-huellas" class="lista-huellas"></div>
-        <p id="mensaje-huella" class="auth-mensaje"></p>
-      </div>
-      <button type="button" id="btn-cerrar-perfil" class="btn-secundario">Cerrar</button>
-    </div>
-  </div>
-
   <!-- Pie de página: navegación disponible en todas las vistas con sesión -->
   <footer id="barra-footer" class="oculto">
     <button type="button" id="btn-footer-inicio" class="btn-footer">
@@ -420,7 +423,7 @@
       <span class="icono-footer" aria-hidden="true">🛠️</span>
       <span>Servicios</span>
     </button>
-    <button type="button" id="btn-ajustes" class="btn-footer" aria-haspopup="dialog" aria-controls="modal-perfil" aria-expanded="false">
+    <button type="button" id="btn-ajustes" class="btn-footer" aria-controls="ajustes">
       <span class="icono-footer" aria-hidden="true">⚙️</span>
       <span>Ajustes</span>
     </button>
