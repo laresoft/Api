@@ -92,32 +92,21 @@
     <!-- Vista inicial: descripción y accesos a cada sección -->
     <section id="inicio">
       <p id="descripcion-inicio" class="descripcion-inicio">«Cuentas» permite gestionar las finanzas personales mediante el registro de ingresos y gastos, seguimiento de transacciones y la generación de informes para controlar el balance financiero.</p>
-      <nav class="grilla-inicio" aria-label="Secciones de Cuentas">
-        <a href="#gastos" class="tarjeta-inicio" data-vista="gastos">
-          <span class="icono" aria-hidden="true">💸</span>
-          <span class="texto-tarjeta">
-            <strong>Gastos</strong>
-            <small>Registrá gastos, consultalos y generá informes.</small>
-          </span>
-          <span class="flecha" aria-hidden="true">→</span>
-        </a>
-        <a href="#ingresos" class="tarjeta-inicio" data-vista="ingresos">
-          <span class="icono" aria-hidden="true">💰</span>
-          <span class="texto-tarjeta">
-            <strong>Ingresos</strong>
-            <small>Registrá ingresos, consultalos y generá informes.</small>
-          </span>
-          <span class="flecha" aria-hidden="true">→</span>
-        </a>
-        <a href="#balance" class="tarjeta-inicio" data-vista="balance">
-          <span class="icono" aria-hidden="true">📊</span>
-          <span class="texto-tarjeta">
-            <strong>Balance</strong>
-            <small>Vé el balance del mes y su detalle.</small>
-          </span>
-          <span class="flecha" aria-hidden="true">→</span>
-        </a>
-      </nav>
+      <div id="dashboard" class="dashboard">
+        <div class="dashboard-cabecera">
+          <h2>Estado del mes</h2>
+          <span id="dashboard-mes" class="dashboard-mes"></span>
+        </div>
+        <div class="dashboard-grafica">
+          <h3>Resumen</h3>
+          <div id="dashboard-resumen" class="grafico-barras"></div>
+        </div>
+        <div class="dashboard-grafica">
+          <h3>Ahorro</h3>
+          <div id="dashboard-ahorro" class="grafico-barras"></div>
+        </div>
+        <p id="dashboard-mensaje" class="dashboard-mensaje" role="status"></p>
+      </div>
     </section>
 
     <!-- Vista de servicios: accesos a las secciones -->

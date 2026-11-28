@@ -51,6 +51,111 @@ main {
   text-align: justify;
 }
 
+/* Dashboard del inicio: barras del mes actual con datos de Balance */
+.dashboard {
+  display: grid;
+  gap: 16px;
+}
+
+.dashboard-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dashboard-cabecera h2 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.dashboard-mes {
+  color: #666;
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.dashboard-grafica {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.dashboard-grafica h3 {
+  margin: 0 0 12px;
+  color: #2c3e50;
+  font-size: 1rem;
+}
+
+.grafico-barras {
+  display: grid;
+  gap: 12px;
+}
+
+.barra-fila {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.barra-etiqueta,
+.barra-valor {
+  font-size: 0.85rem;
+}
+
+.barra-etiqueta {
+  color: #555;
+}
+
+.barra-valor {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.barra-valor.negativo {
+  color: #c0392b;
+}
+
+.barra-pista {
+  height: 14px;
+  background: #eef2f5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.barra-relleno.ingreso,
+.barra-relleno.balance-positivo {
+  background: #27ae60;
+}
+
+.barra-relleno.gasto,
+.barra-relleno.balance-negativo {
+  background: #e74c3c;
+}
+
+.barra-relleno.ahorro {
+  background: #3498db;
+}
+
+.barra-relleno.fondo {
+  background: #f39c12;
+}
+
+.dashboard-mensaje {
+  margin: 0;
+  color: #c0392b;
+  font-size: 0.85rem;
+}
+
 .grilla-inicio {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -758,6 +863,18 @@ button:disabled {
 }
 
 /* Est responsive */
+@media (max-width: 360px) {
+  .barra-fila {
+    grid-template-columns: 92px 1fr auto;
+    gap: 6px;
+  }
+
+  .barra-etiqueta,
+  .barra-valor {
+    font-size: 0.78rem;
+  }
+}
+
 @media (min-width: 600px) {
   body {
     padding: 40px 40px 84px;
@@ -993,8 +1110,24 @@ button:disabled {
   }
 
   .descripcion-inicio,
+  .dashboard-mes,
+  .barra-etiqueta,
   .tarjeta-inicio small {
     color: #c2cdd8;
+  }
+
+  .dashboard-cabecera h2,
+  .dashboard-grafica h3 {
+    color: #e6edf3;
+  }
+
+  .dashboard-grafica {
+    background: #1c242d;
+    border-color: #34424f;
+  }
+
+  .barra-pista {
+    background: #232d38;
   }
 
   .tarjeta-inicio {

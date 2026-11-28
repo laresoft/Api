@@ -300,6 +300,10 @@ const listaHuellas = document.getElementById('lista-huellas');
 const mensajeHuella = document.getElementById('mensaje-huella');
 const vistaInicio = document.getElementById('inicio');
 const vistaServicios = document.getElementById('servicios');
+const dashboardMes = document.getElementById('dashboard-mes');
+const dashboardResumen = document.getElementById('dashboard-resumen');
+const dashboardAhorro = document.getElementById('dashboard-ahorro');
+const dashboardMensaje = document.getElementById('dashboard-mensaje');
 let hayHuellasRegistradas = false;
 
 // Cada acceso del inicio abre un grupo de secciones; el resto queda oculto.
@@ -465,7 +469,10 @@ document.querySelectorAll('.tarjeta-inicio').forEach(tarjeta => {
   });
 });
 
-btnFooterInicio.addEventListener('click', () => mostrarVista('inicio'));
+btnFooterInicio.addEventListener('click', () => {
+  mostrarVista('inicio');
+  cargarDashboard();
+});
 btnFooterServicios.addEventListener('click', () => mostrarVista('servicios'));
 
 function abrirPerfil() {
@@ -926,7 +933,7 @@ async function entrarApp(usuario, opciones = {}) {
 }
 
 async function cargarDatos() {
-  await Promise.all([cargarGastos(), cargarIngresos(), calcularBalance()]);
+  await Promise.all([cargarGastos(), cargarIngresos(), calcularBalance(), cargarDashboard()]);
 }
 
 async function verificarSesion() {
@@ -1396,6 +1403,87 @@ formContrasena.addEventListener('submit', async (e) => {
   }
 });
 
+// Una sola consulta de balance por mes cuando coinciden dashboard y Balance
+let balanceEnCurso = null;
+
+async function obtenerBalance(mes) {
+  if (balanceEnCurso && balanceEnCurso.mes === mes) return balanceEnCurso.promesa;
+  const promesa = apiJSON(`/balance?mes=${mes}`);
+  balanceEnCurso = { mes, promesa };
+  try {
+    return await promesa;
+  } finally {
+    if (balanceEnCurso && balanceEnCurso.promesa === promesa) balanceEnCurso = null;
+  }
+}
+
+function formatearMes(mes) {
+  const [anio, numero] = String(mes || '').split('-').map(Number);
+  if (!anio || !numero) return String(mes || '');
+  const texto = new Date(anio, numero - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function renderizarGrafico(contenedor, barras) {
+  contenedor.replaceChildren();
+  const maximo = Math.max(...barras.map(barra => Math.abs(Number(barra.valor) || 0)), 0.01);
+  const descripciones = [];
+
+  barras.forEach(({ etiqueta, valor, clase }) => {
+    const numero = Number(valor) || 0;
+    const textoValor = `${numero < 0 ? '-' : ''}$${Math.abs(numero).toFixed(2)}`;
+
+    const fila = document.createElement('div');
+    fila.className = 'barra-fila';
+
+    const textoEtiqueta = document.createElement('span');
+    textoEtiqueta.className = 'barra-etiqueta';
+    textoEtiqueta.textContent = etiqueta;
+
+    const pista = document.createElement('div');
+    pista.className = 'barra-pista';
+    const relleno = document.createElement('div');
+    relleno.className = `barra-relleno ${clase}`;
+    relleno.style.width = `${Math.min(100, (Math.abs(numero) / maximo) * 100)}%`;
+    pista.appendChild(relleno);
+
+    const textoImporte = document.createElement('span');
+    textoImporte.className = `barra-valor${numero < 0 ? ' negativo' : ''}`;
+    textoImporte.textContent = textoValor;
+
+    fila.append(textoEtiqueta, pista, textoImporte);
+    contenedor.appendChild(fila);
+    descripciones.push(`${etiqueta}: ${textoValor}`);
+  });
+
+  contenedor.setAttribute('role', 'img');
+  contenedor.setAttribute('aria-label', descripciones.join(', '));
+}
+
+async function cargarDashboard() {
+  if (!obtenerToken() || app.classList.contains('oculto')) return;
+  const mes = mesLocalISO();
+  dashboardMes.textContent = formatearMes(mes);
+
+  try {
+    const data = await obtenerBalance(mes);
+    renderizarGrafico(dashboardResumen, [
+      { etiqueta: 'Ingresos', valor: data.totalIngresos, clase: 'ingreso' },
+      { etiqueta: 'Gastos', valor: data.totalGastos, clase: 'gasto' },
+      { etiqueta: 'Balance', valor: data.balance, clase: data.balance >= 0 ? 'balance-positivo' : 'balance-negativo' }
+    ]);
+    renderizarGrafico(dashboardAhorro, [
+      { etiqueta: 'Ahorro', valor: data.ahorro, clase: 'ahorro' },
+      { etiqueta: 'Fondo Emergencia', valor: data.fondoEmergencia, clase: 'fondo' }
+    ]);
+    dashboardMensaje.textContent = '';
+  } catch (error) {
+    dashboardResumen.replaceChildren();
+    dashboardAhorro.replaceChildren();
+    dashboardMensaje.textContent = error.message || 'No se pudo cargar el dashboard.';
+  }
+}
+
 // Calcular balance
 async function calcularBalance() {
   if (!obtenerToken() || app.classList.contains('oculto')) return;
@@ -1408,7 +1496,7 @@ async function calcularBalance() {
   }
 
   try {
-    const data = await apiJSON(`/balance?mes=${mes}`);
+    const data = await obtenerBalance(mes);
     const esPositivo = data.balance >= 0;
     resultadoBalance.innerHTML = `
       <div class="balance-tarjetas">
