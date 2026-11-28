@@ -599,7 +599,14 @@ let sesionPendiente = null;
 
 function abrirConfirmarCierre() {
   const nombre = usuarioNombre || usuarioCorreo || 'Usuario';
-  confirmarCierreMensaje.textContent = `¿Seguro deseas salir de Cuentas (${nombre})?`;
+
+  // Armamos el texto con nodos para que el nombre vaya en negrita sin HTML crudo
+  confirmarCierreMensaje.textContent = '¿Seguro deseas salir de Cuentas, ';
+  const nombreResaltado = document.createElement('strong');
+  nombreResaltado.textContent = nombre;
+  confirmarCierreMensaje.appendChild(nombreResaltado);
+  confirmarCierreMensaje.appendChild(document.createTextNode('?'));
+
   modalConfirmarCierre.classList.remove('oculto');
   btnCancelarCierre.focus();
 }
