@@ -701,13 +701,13 @@ button:disabled {
   margin-top: 10px;
 }
 
-#seccion-huella {
+.seccion-ajustes {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid #e5e9ec;
 }
 
-#seccion-huella h3 {
+.seccion-ajustes h3 {
   margin: 0 0 8px;
   color: #2c3e50;
   font-size: 1rem;
@@ -795,14 +795,14 @@ button:disabled {
   .modal-contenido h2,
   .modal-contenido p strong,
   .modal-contenido .perfil-nombre,
-  #seccion-huella h3,
+  .seccion-ajustes h3,
   optgroup,
   .btn-ver-contra {
     color: #e6edf3;
   }
 
   section h2,
-  #seccion-huella {
+  .seccion-ajustes {
     border-color: #34424f;
   }
 

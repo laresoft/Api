@@ -477,7 +477,7 @@ function abrirPerfil() {
   ocultarContrasenas();
   modalPerfil.classList.remove('oculto');
   btnAjustes.setAttribute('aria-expanded', 'true');
-  contraActual.focus();
+  // El teclado debe abrirse al tocar un cuadro, no apenas se abre Ajustes.
   mostrarEstadoHuella();
   if (passkeysDisponibles()) {
     btnRegistrarHuella.classList.remove('oculto');
@@ -1346,6 +1346,12 @@ formIngreso.addEventListener('submit', async (e) => {
   } catch (error) {
     alert(error.message);
   }
+});
+
+// En la APK el WebView no siempre abre el teclado al tocar un input del modal:
+// forzamos el foco del cuadro elegido sin mostrarlo apenas se abre Ajustes.
+formContrasena.querySelectorAll('input').forEach((input) => {
+  input.addEventListener('click', () => input.focus());
 });
 
 // Cambiar la contraseña de la cuenta actual

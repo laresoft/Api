@@ -383,7 +383,8 @@
       <h2 id="perfil-titulo">Ajustes</h2>
       <p id="perfil-nombre" class="perfil-nombre"></p>
       <p class="perfil-email">Correo: <span id="perfil-email"></span></p>
-      <form id="form-contrasena">
+      <form id="form-contrasena" class="seccion-ajustes">
+        <h3>Modificar Contraseña</h3>
         <div class="campo">
           <label for="contra-actual">Contraseña actual:</label>
           <div class="contra">
@@ -405,10 +406,10 @@
             <button type="button" class="btn-ver-contra" data-ver="contra-confirmar" aria-label="Ver contraseña">👁️ Ver</button>
           </div>
         </div>
-        <button type="submit" id="btn-cambiar-contrasena">Actualizar contraseña</button>
+        <button type="submit" id="btn-cambiar-contrasena" class="btn-secundario">Actualizar contraseña</button>
       </form>
       <p id="mensaje-contrasena" class="auth-mensaje"></p>
-      <div id="seccion-huella" class="oculto">
+      <div id="seccion-huella" class="seccion-ajustes oculto">
         <h3>Huella</h3>
         <p class="huella-explicacion">Entrá sin escribir la contraseña. Tu huella nunca sale del dispositivo.</p>
         <p id="estado-huella" class="huella-estado oculto"></p>

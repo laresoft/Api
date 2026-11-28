@@ -88,7 +88,7 @@ Cada `git push` actualiza la app automáticamente. Si cambiás `JWT_SECRET`, las
 2. Ingresá email y contraseña (mínimo 6 caracteres) → **Crear cuenta**.
 3. Cada persona ve su propio balance, gastos e ingresos.
 4. **Cerrar** está en la barra inferior. Al tocarlo aparece un modal para confirmar: **Sí, cerrar sesión** o **Cancelar**.
-5. Para cambiar la contraseña, abrí **Ajustes** (en la barra inferior), ingresá la actual y la nueva dos veces. Los botones **👁️ Ver / 🙈 Ocultar** sirven para revisar lo escrito.
+5. Para cambiar la contraseña, abrí **Ajustes** (en la barra inferior) y entrá a **Modificar Contraseña** (mismo formato que **Huella**). El teclado aparece recién cuando tocás un cuadro de texto, no al abrir el modal. Ingresá la actual y la nueva dos veces y tocá **Actualizar contraseña** (mismo estilo que **Registrar huella**). Los botones **👁️ Ver / 🙈 Ocultar** sirven para revisar lo escrito.
 
 La sesión queda guardada en el dispositivo 30 días. Si otra persona usa el mismo celular, debe cerrar sesión e iniciar con su cuenta.
 
@@ -151,7 +151,7 @@ La PWA ya está preparada (`manifest.webmanifest`, `sw.js`, iconos). La forma re
 
 El workflow regenera el proyecto Android, aplica el parche de WebAuthn desde `scripts/parchear-android.js`, firma con un keystore guardado como secrets y deja el APK firmado. No hace falta JDK ni SDK en tu PC.
 
-> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v44`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias.
+> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v45`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias.
 
 ### Huella y WebAuthn en la APK
 
