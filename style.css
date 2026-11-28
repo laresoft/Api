@@ -289,6 +289,52 @@ button:disabled {
   display: none !important;
 }
 
+/* Pantalla de carga al iniciar la app */
+#cargando {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2c3e50;
+  color: #fff;
+}
+
+.cargando-contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.cargando-icono {
+  width: 120px;
+  height: 120px;
+  border-radius: 24px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.cargando-estado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+}
+
+.spinner-cargando {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: girar-cargando 0.8s linear infinite;
+}
+
+@keyframes girar-cargando {
+  to { transform: rotate(360deg); }
+}
+
 /* Resumen del total mensual */
 .resumen-mes {
   padding: 10px;
@@ -909,5 +955,9 @@ button:disabled {
 
   .btn-footer:hover {
     background: rgba(255, 255, 255, 0.08);
+  }
+
+  #cargando {
+    background: #16202a;
   }
 }

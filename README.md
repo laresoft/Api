@@ -102,6 +102,10 @@ Abajo queda una barra fija con el mismo estilo del encabezado y cuatro botones: 
 
 Las categorías `Ahorro` y `Fondo Emergencia` se registran como cualquier otro gasto: quedan en `gastos`, aparecen en la lista, se pueden eliminar y entran en los PDF de Gastos. En **Balance Financiero** se siguen mostrando debajo de las tres tarjetas como dos totales del mes seleccionado; son solo informativos y no cambian el balance calculado. La tabla temporal `ahorros` se eliminó al arrancar y sus registros se devolvieron a `gastos`.
 
+### Pantalla de carga
+
+Al abrir la app aparece una pantalla completa azul con el icono de Cuentas y el texto **Cargando...** junto a un indicador giratorio. Se oculta cuando ya está lista la vista correspondiente (login, bienvenida o app con sus datos). Si algo falla, un temporizador de 8 segundos la retira para no dejar la app trabada.
+
 ### Modo claro y oscuro
 
 La app sigue automáticamente el modo del celular: si activás el modo oscuro desde Ajustes, la interfaz cambia sola y vuelve al claro al desactivarlo. No hay botón: usa la preferencia del sistema (`prefers-color-scheme`), y también cambia el color de la barra del navegador o la PWA. El cuadro del sistema de la huella lo pintan Android/iOS, no la app.
@@ -147,7 +151,7 @@ La PWA ya está preparada (`manifest.webmanifest`, `sw.js`, iconos). La forma re
 
 El workflow regenera el proyecto Android, aplica el parche de WebAuthn desde `scripts/parchear-android.js`, firma con un keystore guardado como secrets y deja el APK firmado. No hace falta JDK ni SDK en tu PC.
 
-> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v40`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias.
+> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v41`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias.
 
 ### Huella y WebAuthn en la APK
 

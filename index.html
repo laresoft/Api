@@ -16,6 +16,17 @@
   <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
+  <!-- Pantalla de carga: se ve apenas arranca y se oculta cuando ya hay una vista lista -->
+  <div id="cargando" role="status" aria-live="polite">
+    <div class="cargando-contenido">
+      <img src="/icon-512.png" alt="" class="cargando-icono">
+      <div class="cargando-estado">
+        <span class="spinner-cargando" aria-hidden="true"></span>
+        <span>Cargando...</span>
+      </div>
+    </div>
+  </div>
+
   <header>
     <h1 id="titulo-header">💰 Control de Gastos e Ingresos</h1>
   </header>

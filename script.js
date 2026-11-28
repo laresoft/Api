@@ -261,6 +261,7 @@ function actualizarBotonHuella() {
 const auth = document.getElementById('auth');
 const app = document.getElementById('app');
 const tituloHeader = document.getElementById('titulo-header');
+const pantallaCargando = document.getElementById('cargando');
 const barraFooter = document.getElementById('barra-footer');
 const btnFooterInicio = document.getElementById('btn-footer-inicio');
 const btnFooterServicios = document.getElementById('btn-footer-servicios');
@@ -386,6 +387,10 @@ document.querySelectorAll('.btn-ver-contra').forEach(boton => {
   });
 });
 
+function ocultarCargando() {
+  pantallaCargando.classList.add('oculto');
+}
+
 function mostrarAuth(mensaje = '') {
   app.classList.add('oculto');
   barraFooter.classList.add('oculto');
@@ -394,6 +399,7 @@ function mostrarAuth(mensaje = '') {
   auth.classList.remove('oculto');
   authMensaje.textContent = mensaje;
   actualizarTituloHeader();
+  ocultarCargando();
   actualizarBotonHuella();
 }
 
@@ -407,6 +413,7 @@ function mostrarOlvide() {
   mensajeRecuperar.classList.remove('ok');
   recuperarEmail.value = loginEmail.value.trim();
   actualizarTituloHeader();
+  ocultarCargando();
   recuperarEmail.focus();
 }
 
@@ -417,6 +424,7 @@ function mostrarRestablecer() {
   olvide.classList.add('oculto');
   restablecer.classList.remove('oculto');
   actualizarTituloHeader();
+  ocultarCargando();
 }
 
 function mostrarApp(usuario) {
@@ -568,6 +576,7 @@ function abrirBienvenida(usuario, esRegistro) {
     ? 'Tu cuenta ya está lista. Desde ahora podés registrar tus gastos e ingresos.'
     : 'Qué gusto verte otra vez. Todo sigue donde lo dejaste.';
   modalBienvenida.classList.remove('oculto');
+  ocultarCargando();
   btnBienvenidaContinuar.focus();
 }
 
@@ -880,6 +889,7 @@ async function entrarApp(usuario, opciones = {}) {
 
   mostrarApp(usuario);
   await cargarDatos();
+  ocultarCargando();
 }
 
 async function cargarDatos() {
@@ -911,6 +921,7 @@ async function verificarSesion() {
     authMensaje.textContent = obtenerToken()
       ? `${error.message}. Probá recargar la página.`
       : '';
+    ocultarCargando();
   }
 }
 
@@ -1428,4 +1439,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   restaurarCredenciales();
   verificarSesion();
+  // Si algo falla antes de mostrar una vista, no dejamos la pantalla de carga trabada.
+  setTimeout(ocultarCargando, 8000);
 });
