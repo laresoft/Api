@@ -298,6 +298,8 @@ const listaHuellas = document.getElementById('lista-huellas');
 const mensajeHuella = document.getElementById('mensaje-huella');
 const vistaInicio = document.getElementById('inicio');
 const vistaServicios = document.getElementById('servicios');
+let vistaActual = 'inicio';
+const pilaVistas = [];
 const dashboardMes = document.getElementById('dashboard-mes');
 const dashboardResumen = document.getElementById('dashboard-resumen');
 const dashboardAhorro = document.getElementById('dashboard-ahorro');
@@ -444,12 +446,14 @@ function mostrarApp(usuario) {
   // Sincroniza el flag local: así un dispositivo que ya tenía huella registrada
   // también la pide al abrir, aunque haya entrado con contraseña.
   cargarHuellas();
-  mostrarVista('inicio');
+  mostrarVista('inicio', { registrar: false });
 }
 
-// Vistas: el inicio muestra la descripción y los accesos; cada acceso deja
-// visible solo su grupo de secciones y ofrece volver al inicio.
-function mostrarVista(nombre = 'inicio') {
+// Vistas: el inicio muestra el dashboard y los accesos están en Servicios.
+// Cada cambio del usuario se apila para que Atrás vuelva al paso anterior.
+function mostrarVista(nombre = 'inicio', opciones = {}) {
+  const { registrar = true } = opciones;
+  if (registrar && nombre !== vistaActual) pilaVistas.push(vistaActual);
   const visibles = VISTAS[nombre] || [];
   vistaInicio.classList.toggle('oculto', nombre !== 'inicio');
   vistaServicios.classList.toggle('oculto', nombre !== 'servicios');
@@ -459,7 +463,16 @@ function mostrarVista(nombre = 'inicio') {
     });
   });
   actualizarTituloHeader(nombre);
+  vistaActual = nombre;
   window.scrollTo(0, 0);
+}
+
+// Atrás dentro de la app: vuelve al paso anterior; en Inicio se queda ahí.
+function volverVistaAnterior() {
+  if (!obtenerToken() || app.classList.contains('oculto') || vistaActual === 'inicio') return;
+  const anterior = pilaVistas.pop() || 'inicio';
+  mostrarVista(anterior, { registrar: false });
+  if (anterior === 'inicio') cargarDashboard();
 }
 
 document.querySelectorAll('.tarjeta-inicio').forEach(tarjeta => {
@@ -548,6 +561,8 @@ function cerrarSesion(mensaje = '') {
   localStorage.removeItem(CLAVE_TOKEN);
   usuarioNombre = '';
   usuarioCorreo = '';
+  pilaVistas.length = 0;
+  vistaActual = 'inicio';
   modalBienvenida.classList.add('oculto');
   modalConfirmarCierre.classList.add('oculto');
   limpiarAjustes();
@@ -615,9 +630,11 @@ function cerrarConfirmarCierre() {
   modalConfirmarCierre.classList.add('oculto');
 }
 
-btnConfirmarCierre.addEventListener('click', () => {
+btnConfirmarCierre.addEventListener('click', async () => {
   cerrarConfirmarCierre();
   cerrarSesion('Sesión cerrada. Ingresá para continuar.');
+  // Si la APK ya tiene el plugin nativo, se cierra; si no, queda el login.
+  await salirDeLaApp();
 });
 
 btnCancelarCierre.addEventListener('click', cerrarConfirmarCierre);
@@ -1233,6 +1250,48 @@ function esWebViewAndroid() {
   return /Android/.test(navigator.userAgent) && /(Version\/4\.0 Chrome|; wv)/.test(navigator.userAgent);
 }
 
+// El plugin @capacitor/app permite cerrar la actividad desde la WebView.
+async function salirDeLaApp() {
+  const plugins = window.Capacitor && window.Capacitor.Plugins;
+  const pluginApp = plugins && plugins.App;
+  if (pluginApp && typeof pluginApp.exitApp === 'function') {
+    try {
+      await pluginApp.exitApp();
+      return;
+    } catch (error) {
+      // Si el plugin falla, seguimos con el cierre web.
+    }
+  }
+  if (typeof window.close === 'function') window.close();
+}
+
+// Atrás: vuelve a la vista anterior dentro de la app; en Inicio no minimiza.
+async function configurarBotonAtras() {
+  const plugins = window.Capacitor && window.Capacitor.Plugins;
+  const pluginApp = plugins && plugins.App;
+  if (!pluginApp || typeof pluginApp.addListener !== 'function') return;
+
+  await pluginApp.addListener('backButton', () => {
+    if (!modalConfirmarCierre.classList.contains('oculto')) {
+      cerrarConfirmarCierre();
+      return;
+    }
+    if (!modalBienvenida.classList.contains('oculto')) {
+      modalBienvenida.classList.add('oculto');
+      return;
+    }
+    if (!obtenerToken() || app.classList.contains('oculto')) {
+      if (!olvide.classList.contains('oculto') || !restablecer.classList.contains('oculto')) {
+        mostrarAuth();
+        return;
+      }
+      salirDeLaApp();
+      return;
+    }
+    volverVistaAnterior();
+  });
+}
+
 // Si la APK se recompila con @capacitor/filesystem y @capacitor/share,
 // los plugins aparecen acá y el botón guarda/comparte el PDF sin pasar por email.
 function pluginsGuardadoDisponibles() {
@@ -1551,6 +1610,7 @@ document.addEventListener('DOMContentLoaded', () => {
   actualizarBotonHuella();
   mostrarEstadoHuella();
 
+  configurarBotonAtras();
   restaurarCredenciales();
   verificarSesion();
   // Si algo falla antes de mostrar una vista, no dejamos la pantalla de carga trabada.

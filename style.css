@@ -245,6 +245,7 @@ section h2.titulo-con-icono {
 .icono-ingreso { color: #27ae60; }
 .icono-balance { color: #6b7a88; }
 .icono-ajustes { color: #6b7a88; }
+.icono-registro { color: #6b7a88; }
 
 .campo {
   margin-bottom: 15px;
@@ -900,7 +901,8 @@ button:disabled {
   }
 
   .icono-balance,
-  .icono-ajustes {
+  .icono-ajustes,
+  .icono-registro {
     color: #9aa7b4;
   }
 
