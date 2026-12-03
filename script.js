@@ -805,6 +805,28 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !modalConfirmarCierre.classList.contains('oculto')) cerrarConfirmarCierre();
 });
 
+// Las opciones de autenticación se piden apenas arranca la app (prefetch) para
+// que el prompt de huella no espere el viaje al servidor. El challenge sigue
+// siendo de un solo uso: se consume una sola vez y, si falla, se descarta.
+let opcionesHuellaPromesa = null;
+
+function precargarOpcionesHuella() {
+  if (!opcionesHuellaPromesa) {
+    opcionesHuellaPromesa = apiJSON('/api/passkey/autenticar/opciones', { method: 'POST' })
+      .catch(() => null);
+  }
+  return opcionesHuellaPromesa;
+}
+
+async function obtenerOpcionesHuella() {
+  if (opcionesHuellaPromesa) {
+    const precargadas = await opcionesHuellaPromesa;
+    opcionesHuellaPromesa = null;
+    if (precargadas) return precargadas;
+  }
+  return apiJSON('/api/passkey/autenticar/opciones', { method: 'POST' });
+}
+
 // Ingresar con huella: al abrir la app se llama con automatico=true; el botón
 // del login permite reintentar después de un intento fallido.
 async function ingresarConHuella(automatico = false) {
@@ -820,7 +842,7 @@ async function ingresarConHuella(automatico = false) {
 
   let opciones;
   try {
-    opciones = await apiJSON('/api/passkey/autenticar/opciones', { method: 'POST' });
+    opciones = await obtenerOpcionesHuella();
   } catch (error) {
     authMensaje.textContent = error.message;
     btnLoginHuella.disabled = false;
@@ -852,6 +874,9 @@ async function ingresarConHuella(automatico = false) {
       cerrarSesion('No se reconoció la huella en 3 intentos. Ingresá con tu usuario y contraseña.');
       return false;
     }
+
+    // Dejamos listo el challenge del próximo intento manual.
+    precargarOpcionesHuella();
 
     let detalle;
     if (error.name === 'NotAllowedError') {
@@ -951,6 +976,9 @@ async function verificarSesion() {
     const debePedirHuella = huellaRegistradaEnEsteDispositivo()
       && passkeysDisponibles()
       && !huellaBloqueada();
+    // Adelantamos la generación del challenge para que el prompt de huella
+    // aparezca sin esperar la respuesta del servidor.
+    if (debePedirHuella) precargarOpcionesHuella();
     mostrarAuth(huellaBloqueada() ? 'Ingresá con tu usuario y contraseña.' : '');
     if (debePedirHuella) await ingresarConHuella(true);
     return;
