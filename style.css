@@ -51,10 +51,12 @@ main {
   text-align: justify;
 }
 
-/* Dashboard del inicio: barras del mes actual con datos de Balance */
+/* Dashboard anual del inicio: barras verticales con estilo futurista */
 .dashboard {
   display: grid;
   gap: 16px;
+  --anillo: rgba(255, 255, 255, 0.7);
+  --glow: rgba(52, 152, 219, 0.18);
 }
 
 .dashboard-cabecera {
@@ -70,90 +72,329 @@ main {
   font-size: 1.1rem;
 }
 
-.dashboard-mes {
-  color: #666;
-  font-size: 0.9rem;
-  text-transform: capitalize;
+.dashboard-anio {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(52, 152, 219, 0.1);
+  border: 1px solid rgba(52, 152, 219, 0.25);
+  color: #2c6f9a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
-.dashboard-grafica {
-  padding: 14px 16px;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+.panel-anual {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98), #f3f8fd);
+  border: 1px solid #d8e5f0;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(44, 62, 80, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
 }
 
-.dashboard-grafica h3 {
-  margin: 0 0 12px;
+.panel-anual::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 152, 219, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+.panel-anual-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.panel-anual h3 {
+  margin: 0;
   color: #2c3e50;
   font-size: 1rem;
+  letter-spacing: 0.01em;
 }
 
-.grafico-barras {
-  display: grid;
-  gap: 12px;
+.leyenda-anual {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.76rem;
+  color: #556;
 }
 
-.barra-fila {
-  display: grid;
-  grid-template-columns: 110px 1fr auto;
+.leyenda-anual li {
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+}
+
+.leyenda-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45) inset;
+}
+
+.leyenda-punto.ingreso { background: linear-gradient(180deg, #67e3a0, #27ae60); }
+.leyenda-punto.gasto { background: linear-gradient(180deg, #ff8d8d, #e74c3c); }
+.leyenda-punto.balance-positivo { background: linear-gradient(180deg, #7dd3fc, #3498db); }
+.leyenda-punto.balance-negativo { background: linear-gradient(180deg, #ff8fa3, #c0392b); }
+.leyenda-punto.ahorro { background: linear-gradient(180deg, #79d0ff, #3498db); }
+.leyenda-punto.fondo { background: linear-gradient(180deg, #ffd08a, #f39c12); }
+
+.grafico-anual-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.grafico-anual {
+  display: grid;
+  grid-template-columns: 44px minmax(440px, 1fr);
   gap: 8px;
+  min-width: 492px;
 }
 
-.barra-etiqueta,
-.barra-valor {
-  font-size: 0.85rem;
+.grafico-eje,
+.grafico-cuerpo {
+  position: relative;
+  height: 250px;
 }
 
-.barra-etiqueta {
-  color: #555;
+.grafico-eje-area {
+  position: absolute;
+  top: 0;
+  bottom: 30px;
+  left: 0;
+  right: 0;
+  color: #7f8c96;
+  font-size: 0.68rem;
 }
 
-.barra-valor {
+.grafico-eje-area span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  line-height: 1;
+}
+
+.grafico-grilla {
+  position: absolute;
+  top: 0;
+  bottom: 30px;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.grafico-grilla span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(52, 152, 219, 0.22), rgba(52, 152, 219, 0.06));
+}
+
+.grafico-grilla span:first-child {
+  height: 2px;
+  background: rgba(44, 62, 80, 0.16);
+}
+
+.grafico-meses {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.grupo-mes {
+  appearance: none;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0 2px;
+  border-radius: 10px;
+  cursor: pointer;
+  min-width: 0;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: inherit;
+  font: inherit;
+  scroll-snap-align: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.grupo-mes:hover {
+  background: rgba(52, 152, 219, 0.05);
+}
+
+.grupo-mes.activo,
+.grupo-mes:focus-visible {
+  background: rgba(52, 152, 219, 0.08);
+  border-color: rgba(52, 152, 219, 0.28);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.08);
+}
+
+.barras-mes {
+  height: 220px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 3px;
+}
+
+.barra-vertical {
+  flex: 1 1 0;
+  max-width: 14px;
+  min-width: 4px;
+  height: var(--altura, 0%);
+  min-height: 0;
+  border-radius: 6px 6px 2px 2px;
+  position: relative;
+  transform-origin: bottom;
+  animation: crecer-barra 0.55s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: var(--retraso, 0ms);
+  box-shadow: 0 4px 10px rgba(44, 62, 80, 0.12);
+}
+
+.barra-vertical.cero {
+  height: 3px !important;
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+.barra-vertical.ingreso { background: linear-gradient(180deg, #7ee8b5 0%, #2ecc71 45%, #1f9a5a 100%); }
+.barra-vertical.gasto { background: linear-gradient(180deg, #ff9b9b 0%, #ff6b6b 45%, #e74c3c 100%); }
+.barra-vertical.balance-positivo { background: linear-gradient(180deg, #8be9ff 0%, #58c7f3 45%, #3498db 100%); }
+.barra-vertical.balance-negativo { background: linear-gradient(180deg, #ff8fa3 0%, #ff5c73 45%, #c0392b 100%); }
+.barra-vertical.ahorro { background: linear-gradient(180deg, #8bd6ff 0%, #5dade2 45%, #3498db 100%); }
+.barra-vertical.fondo { background: linear-gradient(180deg, #ffe08a 0%, #ffc048 45%, #f39c12 100%); }
+
+.grupo-mes.activo .barra-vertical:not(.cero) {
+  filter: saturate(1.15) brightness(1.04);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 8px 16px rgba(44, 62, 80, 0.18);
+}
+
+.mes-etiqueta {
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.72rem;
   font-weight: 700;
+  color: #60707d;
+  letter-spacing: 0.02em;
+}
+
+.grupo-mes.mes-actual .mes-etiqueta {
+  color: #2c6f9a;
+}
+
+.grupo-mes.activo .mes-etiqueta {
+  color: #1f5f86;
+}
+
+.detalle-mes {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(236, 245, 252, 0.9);
+  border: 1px solid #d7e6f3;
+  color: #465766;
+  font-size: 0.8rem;
+  min-height: 42px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+.detalle-mes-titulo {
+  color: #2c3e50;
+  margin-right: 4px;
+}
+
+.detalle-mes-items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.detalle-mes-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grafico-vacio {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  margin: 0;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d7e6f3;
+  border-radius: 999px;
+  color: #6a7a87;
+  font-size: 0.82rem;
+  font-style: italic;
   white-space: nowrap;
-}
-
-.barra-valor.negativo {
-  color: #c0392b;
-}
-
-.barra-pista {
-  height: 14px;
-  background: #eef2f5;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.barra-relleno {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.35s ease;
-}
-
-.barra-relleno.ingreso,
-.barra-relleno.balance-positivo {
-  background: #27ae60;
-}
-
-.barra-relleno.gasto,
-.barra-relleno.balance-negativo {
-  background: #e74c3c;
-}
-
-.barra-relleno.ahorro {
-  background: #3498db;
-}
-
-.barra-relleno.fondo {
-  background: #f39c12;
+  pointer-events: none;
 }
 
 .dashboard-mensaje {
   margin: 0;
   color: #c0392b;
   font-size: 0.85rem;
+}
+
+@keyframes crecer-barra {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.45;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-vertical {
+    animation: none;
+  }
+
+  .grafico-anual-scroll {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  .grupo-mes {
+    transition: none;
+  }
 }
 
 .grilla-inicio {
@@ -839,15 +1080,39 @@ button:disabled {
 }
 
 /* Est responsive */
-@media (max-width: 360px) {
-  .barra-fila {
-    grid-template-columns: 92px 1fr auto;
-    gap: 6px;
+@media (max-width: 600px) {
+  .panel-anual-cabecera {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .barra-etiqueta,
-  .barra-valor {
-    font-size: 0.78rem;
+  .leyenda-anual {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .grafico-anual {
+    grid-template-columns: 38px minmax(440px, 1fr);
+    min-width: 486px;
+  }
+
+  .grafico-eje,
+  .grafico-cuerpo,
+  .grupo-mes {
+    height: 220px;
+  }
+
+  .barras-mes {
+    height: 190px;
+  }
+
+  .barra-vertical {
+    max-width: 11px;
+  }
+
+  .detalle-mes {
+    font-size: 0.76rem;
   }
 }
 
@@ -1086,24 +1351,78 @@ button:disabled {
   }
 
   .descripcion-inicio,
-  .dashboard-mes,
-  .barra-etiqueta,
+  .dashboard-anio,
+  .leyenda-anual,
+  .grafico-eje-area,
+  .mes-etiqueta,
+  .detalle-mes,
+  .grafico-vacio,
   .tarjeta-inicio small {
     color: #c2cdd8;
   }
 
   .dashboard-cabecera h2,
-  .dashboard-grafica h3 {
+  .panel-anual h3,
+  .detalle-mes-titulo {
     color: #e6edf3;
   }
 
-  .dashboard-grafica {
-    background: #1c242d;
+  .dashboard-anio {
+    background: rgba(88, 166, 255, 0.14);
+    border-color: rgba(88, 166, 255, 0.35);
+    color: #9acbff;
+  }
+
+  .panel-anual {
+    background: linear-gradient(165deg, #1b2632, #16202a);
+    border-color: #34424f;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(88, 166, 255, 0.08) inset;
+  }
+
+  .panel-anual::before {
+    background: radial-gradient(circle, rgba(88, 166, 255, 0.18), transparent 68%);
+  }
+
+  .grafico-grilla span {
+    background: linear-gradient(90deg, rgba(88, 166, 255, 0.24), rgba(88, 166, 255, 0.04));
+  }
+
+  .grafico-grilla span:first-child {
+    background: rgba(230, 237, 243, 0.2);
+  }
+
+  .grupo-mes:hover {
+    background: rgba(88, 166, 255, 0.08);
+  }
+
+  .grupo-mes.activo,
+  .grupo-mes:focus-visible {
+    background: rgba(88, 166, 255, 0.12);
+    border-color: rgba(88, 166, 255, 0.35);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+  }
+
+  .grupo-mes.mes-actual .mes-etiqueta,
+  .grupo-mes.activo .mes-etiqueta {
+    color: #9acbff;
+  }
+
+  .barra-vertical {
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .grupo-mes.activo .barra-vertical:not(.cero) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 0 16px rgba(88, 166, 255, 0.18);
+  }
+
+  .detalle-mes {
+    background: rgba(20, 34, 46, 0.92);
     border-color: #34424f;
   }
 
-  .barra-pista {
-    background: #232d38;
+  .grafico-vacio {
+    background: rgba(20, 34, 46, 0.94);
+    border-color: #34424f;
   }
 
   .tarjeta-inicio {

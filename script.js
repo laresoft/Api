@@ -300,9 +300,11 @@ const vistaInicio = document.getElementById('inicio');
 const vistaServicios = document.getElementById('servicios');
 let vistaActual = 'inicio';
 const pilaVistas = [];
-const dashboardMes = document.getElementById('dashboard-mes');
+const dashboardAnio = document.getElementById('dashboard-anio');
 const dashboardResumen = document.getElementById('dashboard-resumen');
 const dashboardAhorro = document.getElementById('dashboard-ahorro');
+const detalleResumen = document.getElementById('detalle-resumen');
+const detalleAhorro = document.getElementById('detalle-ahorro');
 const dashboardMensaje = document.getElementById('dashboard-mensaje');
 let hayHuellasRegistradas = false;
 
@@ -1498,62 +1500,243 @@ function formatearMes(mes) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-function renderizarGrafico(contenedor, barras) {
-  contenedor.replaceChildren();
-  const maximo = Math.max(...barras.map(barra => Math.abs(Number(barra.valor) || 0)), 0.01);
-  const descripciones = [];
+const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-  barras.forEach(({ etiqueta, valor, clase }) => {
-    const numero = Number(valor) || 0;
-    const textoValor = `${numero < 0 ? '-' : ''}$${Math.abs(numero).toFixed(2)}`;
+function formatearImporte(valor) {
+  const numero = Number(valor) || 0;
+  return `${numero < 0 ? '-' : ''}$${Math.abs(numero).toFixed(2)}`;
+}
 
-    const fila = document.createElement('div');
-    fila.className = 'barra-fila';
+function formatearImporteCorto(valor) {
+  const numero = Number(valor) || 0;
+  const signo = numero < 0 ? '-' : '';
+  const absoluto = Math.abs(numero);
+  if (absoluto >= 1000000) return `${signo}$${(absoluto / 1000000).toFixed(1)}M`;
+  if (absoluto >= 1000) return `${signo}$${(absoluto / 1000).toFixed(1)}k`;
+  if (absoluto >= 100) return `${signo}$${absoluto.toFixed(0)}`;
+  return `${signo}$${absoluto.toFixed(2)}`;
+}
 
-    const textoEtiqueta = document.createElement('span');
-    textoEtiqueta.className = 'barra-etiqueta';
-    textoEtiqueta.textContent = etiqueta;
+function escalaBonita(maximo) {
+  if (!Number.isFinite(maximo) || maximo <= 0) return 1;
+  const exponente = Math.floor(Math.log10(maximo));
+  const base = 10 ** exponente;
+  const fraccion = maximo / base;
+  const paso = fraccion <= 1 ? 1 : fraccion <= 2 ? 2 : fraccion <= 5 ? 5 : 10;
+  return paso * base;
+}
 
-    const pista = document.createElement('div');
-    pista.className = 'barra-pista';
-    const relleno = document.createElement('div');
-    relleno.className = `barra-relleno ${clase}`;
-    relleno.style.width = `${Math.min(100, (Math.abs(numero) / maximo) * 100)}%`;
-    pista.appendChild(relleno);
+function normalizarMeses(meses, anio) {
+  const porMes = new Map((Array.isArray(meses) ? meses : []).map(mes => [mes.mes, mes]));
+  return Array.from({ length: 12 }, (_, indice) => {
+    const clave = `${anio}-${String(indice + 1).padStart(2, '0')}`;
+    return porMes.get(clave) || {
+      mes: clave,
+      totalIngresos: 0,
+      totalGastos: 0,
+      balance: 0,
+      ahorro: 0,
+      fondoEmergencia: 0
+    };
+  });
+}
 
-    const textoImporte = document.createElement('span');
-    textoImporte.className = `barra-valor${numero < 0 ? ' negativo' : ''}`;
-    textoImporte.textContent = textoValor;
+function mostrarDetalleMes(detalle, mes, series) {
+  detalle.replaceChildren();
 
-    fila.append(textoEtiqueta, pista, textoImporte);
-    contenedor.appendChild(fila);
-    descripciones.push(`${etiqueta}: ${textoValor}`);
+  const titulo = document.createElement('strong');
+  titulo.className = 'detalle-mes-titulo';
+  titulo.textContent = formatearMes(mes.mes);
+
+  const items = document.createElement('span');
+  items.className = 'detalle-mes-items';
+
+  series.forEach(serie => {
+    const valor = Number(mes[serie.clave]) || 0;
+    const item = document.createElement('span');
+    item.className = 'detalle-mes-item';
+
+    const punto = document.createElement('span');
+    punto.className = `leyenda-punto ${serie.clave === 'balance' && valor < 0 ? 'balance-negativo' : serie.clase}`;
+    punto.setAttribute('aria-hidden', 'true');
+
+    const texto = document.createElement('span');
+    texto.textContent = `${serie.etiqueta} ${formatearImporte(valor)}`;
+
+    item.append(punto, texto);
+    items.appendChild(item);
   });
 
-  contenedor.setAttribute('role', 'img');
-  contenedor.setAttribute('aria-label', descripciones.join(', '));
+  detalle.append(titulo, items);
+}
+
+function renderizarGraficoAnual(contenedor, detalle, meses, series, anio, indiceInicial) {
+  contenedor.replaceChildren();
+
+  const valores = [];
+  meses.forEach(mes => {
+    series.forEach(serie => {
+      valores.push(Math.abs(Number(mes[serie.clave]) || 0));
+    });
+  });
+  const maximo = Math.max(...valores, 0);
+  const escala = escalaBonita(maximo);
+
+  const eje = document.createElement('div');
+  eje.className = 'grafico-eje';
+  eje.setAttribute('aria-hidden', 'true');
+  const ejeArea = document.createElement('div');
+  ejeArea.className = 'grafico-eje-area';
+  [0, 25, 50, 75, 100].forEach(porcentaje => {
+    const etiqueta = document.createElement('span');
+    etiqueta.style.bottom = `${porcentaje}%`;
+    etiqueta.textContent = formatearImporteCorto((escala * porcentaje) / 100);
+    ejeArea.appendChild(etiqueta);
+  });
+  eje.appendChild(ejeArea);
+
+  const cuerpo = document.createElement('div');
+  cuerpo.className = 'grafico-cuerpo';
+
+  const grilla = document.createElement('div');
+  grilla.className = 'grafico-grilla';
+  grilla.setAttribute('aria-hidden', 'true');
+  [0, 25, 50, 75, 100].forEach(porcentaje => {
+    const linea = document.createElement('span');
+    linea.style.bottom = `${porcentaje}%`;
+    grilla.appendChild(linea);
+  });
+  cuerpo.appendChild(grilla);
+
+  const mesesEl = document.createElement('div');
+  mesesEl.className = 'grafico-meses';
+
+  const mesActual = new Date().getMonth();
+  meses.forEach((mes, indice) => {
+    const grupo = document.createElement('button');
+    grupo.type = 'button';
+    grupo.className = 'grupo-mes';
+    grupo.dataset.indice = String(indice);
+    grupo.setAttribute('aria-pressed', 'false');
+    if (indice === mesActual) grupo.classList.add('mes-actual');
+
+    const barras = document.createElement('span');
+    barras.className = 'barras-mes';
+
+    series.forEach((serie, indiceSerie) => {
+      const valor = Number(mes[serie.clave]) || 0;
+      const magnitud = Math.abs(valor);
+      const clase = serie.clave === 'balance'
+        ? (valor < 0 ? 'balance-negativo' : 'balance-positivo')
+        : serie.clase;
+
+      const barra = document.createElement('span');
+      barra.className = `barra-vertical ${clase}${magnitud === 0 ? ' cero' : ''}`;
+      barra.setAttribute('aria-hidden', 'true');
+      const altura = escala > 0 ? Number(Math.min(100, (magnitud / escala) * 100).toFixed(2)) : 0;
+      barra.style.setProperty('--altura', `${altura}%`);
+      barra.style.setProperty('--retraso', `${indice * 26 + indiceSerie * 34}ms`);
+      barras.appendChild(barra);
+    });
+
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'mes-etiqueta';
+    etiqueta.textContent = MESES_CORTOS[indice];
+
+    grupo.append(barras, etiqueta);
+    grupo.setAttribute('aria-label', `${formatearMes(mes.mes)}. ${series
+      .map(serie => `${serie.etiqueta}: ${formatearImporte(mes[serie.clave])}`)
+      .join('. ')}.`);
+
+    mesesEl.appendChild(grupo);
+  });
+
+  cuerpo.appendChild(mesesEl);
+  contenedor.append(eje, cuerpo);
+
+  if (maximo === 0) {
+    const vacio = document.createElement('p');
+    vacio.className = 'grafico-vacio';
+    vacio.textContent = `Sin movimientos registrados en ${anio}.`;
+    cuerpo.appendChild(vacio);
+  }
+
+  let indiceActivo = -1;
+  const activar = indice => {
+    if (!meses[indice] || indice === indiceActivo) return;
+    indiceActivo = indice;
+    mesesEl.querySelectorAll('.grupo-mes').forEach(grupo => {
+      const esActivo = Number(grupo.dataset.indice) === indice;
+      grupo.classList.toggle('activo', esActivo);
+      grupo.setAttribute('aria-pressed', esActivo ? 'true' : 'false');
+    });
+    mostrarDetalleMes(detalle, meses[indice], series);
+  };
+
+  const indiceSeguro = Math.max(0, Math.min(11, Number(indiceInicial) || 0));
+  activar(indiceSeguro);
+
+  contenedor.onclick = evento => {
+    const grupo = evento.target.closest('.grupo-mes');
+    if (grupo) activar(Number(grupo.dataset.indice));
+  };
+  contenedor.onfocusin = evento => {
+    const grupo = evento.target.closest('.grupo-mes');
+    if (grupo) activar(Number(grupo.dataset.indice));
+  };
+  contenedor.onmouseover = evento => {
+    const grupo = evento.target.closest('.grupo-mes');
+    if (grupo) activar(Number(grupo.dataset.indice));
+  };
+  contenedor.onkeydown = evento => {
+    if (evento.key !== 'ArrowLeft' && evento.key !== 'ArrowRight') return;
+    const grupos = Array.from(mesesEl.querySelectorAll('.grupo-mes'));
+    const actual = grupos.findIndex(grupo => grupo.classList.contains('activo'));
+    const siguiente = Math.max(0, Math.min(grupos.length - 1, actual + (evento.key === 'ArrowRight' ? 1 : -1)));
+    evento.preventDefault();
+    grupos[siguiente].focus();
+  };
+}
+
+let balanceAnualEnCurso = null;
+
+async function obtenerBalanceAnual(anio) {
+  if (balanceAnualEnCurso && balanceAnualEnCurso.anio === anio) return balanceAnualEnCurso.promesa;
+  const promesa = apiJSON(`/balance/anual?anio=${anio}`);
+  balanceAnualEnCurso = { anio, promesa };
+  try {
+    return await promesa;
+  } finally {
+    if (balanceAnualEnCurso && balanceAnualEnCurso.promesa === promesa) balanceAnualEnCurso = null;
+  }
 }
 
 async function cargarDashboard() {
   if (!obtenerToken() || app.classList.contains('oculto')) return;
-  const mes = mesLocalISO();
-  dashboardMes.textContent = formatearMes(mes);
+  const anio = new Date().getFullYear();
+  dashboardAnio.textContent = String(anio);
 
   try {
-    const data = await obtenerBalance(mes);
-    renderizarGrafico(dashboardResumen, [
-      { etiqueta: 'Ingresos', valor: data.totalIngresos, clase: 'ingreso' },
-      { etiqueta: 'Gastos', valor: data.totalGastos, clase: 'gasto' },
-      { etiqueta: 'Balance', valor: data.balance, clase: data.balance >= 0 ? 'balance-positivo' : 'balance-negativo' }
-    ]);
-    renderizarGrafico(dashboardAhorro, [
-      { etiqueta: 'Ahorro', valor: data.ahorro, clase: 'ahorro' },
-      { etiqueta: 'Fondo Emergencia', valor: data.fondoEmergencia, clase: 'fondo' }
-    ]);
+    const data = await obtenerBalanceAnual(anio);
+    const meses = normalizarMeses(data.meses, anio);
+
+    renderizarGraficoAnual(dashboardResumen, detalleResumen, meses, [
+      { clave: 'totalIngresos', etiqueta: 'Ingresos', clase: 'ingreso' },
+      { clave: 'totalGastos', etiqueta: 'Gastos', clase: 'gasto' },
+      { clave: 'balance', etiqueta: 'Balance', clase: 'balance' }
+    ], anio, new Date().getMonth());
+
+    renderizarGraficoAnual(dashboardAhorro, detalleAhorro, meses, [
+      { clave: 'ahorro', etiqueta: 'Ahorro', clase: 'ahorro' },
+      { clave: 'fondoEmergencia', etiqueta: 'Fondo Emergencia', clase: 'fondo' }
+    ], anio, new Date().getMonth());
+
     dashboardMensaje.textContent = '';
   } catch (error) {
     dashboardResumen.replaceChildren();
     dashboardAhorro.replaceChildren();
+    detalleResumen.textContent = '';
+    detalleAhorro.textContent = '';
     dashboardMensaje.textContent = error.message || 'No se pudo cargar el dashboard.';
   }
 }

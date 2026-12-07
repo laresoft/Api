@@ -94,17 +94,40 @@
       <p id="descripcion-inicio" class="descripcion-inicio">«Cuentas» permite gestionar las finanzas personales mediante el registro de ingresos y gastos, seguimiento de transacciones y la generación de informes para controlar el balance financiero.</p>
       <div id="dashboard" class="dashboard">
         <div class="dashboard-cabecera">
-          <h2>Estado del mes</h2>
-          <span id="dashboard-mes" class="dashboard-mes"></span>
+          <h2>Resumen anual</h2>
+          <span id="dashboard-anio" class="dashboard-anio"></span>
         </div>
-        <div class="dashboard-grafica">
-          <h3>Resumen</h3>
-          <div id="dashboard-resumen" class="grafico-barras"></div>
-        </div>
-        <div class="dashboard-grafica">
-          <h3>Ahorro</h3>
-          <div id="dashboard-ahorro" class="grafico-barras"></div>
-        </div>
+
+        <section class="panel-anual" aria-labelledby="titulo-flujo-anual">
+          <div class="panel-anual-cabecera">
+            <h3 id="titulo-flujo-anual">Flujo anual</h3>
+            <ul class="leyenda-anual" aria-label="Referencias">
+              <li><span class="leyenda-punto ingreso" aria-hidden="true"></span>Ingresos</li>
+              <li><span class="leyenda-punto gasto" aria-hidden="true"></span>Gastos</li>
+              <li><span class="leyenda-punto balance-positivo" aria-hidden="true"></span>Balance +</li>
+              <li><span class="leyenda-punto balance-negativo" aria-hidden="true"></span>Balance −</li>
+            </ul>
+          </div>
+          <div class="grafico-anual-scroll">
+            <div id="dashboard-resumen" class="grafico-anual" role="group" aria-label="Flujo mensual del año"></div>
+          </div>
+          <div id="detalle-resumen" class="detalle-mes" aria-live="polite"></div>
+        </section>
+
+        <section class="panel-anual" aria-labelledby="titulo-ahorro-anual">
+          <div class="panel-anual-cabecera">
+            <h3 id="titulo-ahorro-anual">Ahorro anual</h3>
+            <ul class="leyenda-anual" aria-label="Referencias">
+              <li><span class="leyenda-punto ahorro" aria-hidden="true"></span>Ahorro</li>
+              <li><span class="leyenda-punto fondo" aria-hidden="true"></span>Fondo Emergencia</li>
+            </ul>
+          </div>
+          <div class="grafico-anual-scroll">
+            <div id="dashboard-ahorro" class="grafico-anual" role="group" aria-label="Ahorro mensual del año"></div>
+          </div>
+          <div id="detalle-ahorro" class="detalle-mes" aria-live="polite"></div>
+        </section>
+
         <p id="dashboard-mensaje" class="dashboard-mensaje" role="status"></p>
       </div>
     </section>

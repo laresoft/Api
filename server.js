@@ -409,7 +409,8 @@ async function inicializarDB() {
   `);
 }
 
-// Validación de fecha compartida (local, nunca UTC; sin fechas futuras ni del mes anterior)
+// Validación de fecha compartida (local, nunca UTC; sin fechas futuras, pero se
+// permiten fechas pasadas para poder completar el dashboard anual)
 function validarFecha(fecha, res) {
   const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fecha));
   if (!coincidencia) {
@@ -433,15 +434,6 @@ function validarFecha(fecha, res) {
 
   if (fechaObj > fechaHoy) {
     res.status(400).json({ error: 'No se puede ingresar una fecha posterior a la actual' });
-    return false;
-  }
-
-  const esMesAnterior =
-    fechaObj.getFullYear() < hoy.getFullYear() ||
-    (fechaObj.getFullYear() === hoy.getFullYear() && fechaObj.getMonth() < hoy.getMonth());
-
-  if (esMesAnterior) {
-    res.status(400).json({ error: 'No se puede ingresar datos del mes anterior' });
     return false;
   }
 
@@ -1148,6 +1140,73 @@ app.get('/balance', requerirAuth, async (req, res) => {
   } catch (error) {
     console.error('Error calculando balance:', error.message);
     res.status(500).json({ error: 'No se pudo calcular el balance' });
+  }
+});
+
+// Balance de los 12 meses de un año, para el dashboard anual del inicio.
+app.get('/balance/anual', requerirAuth, async (req, res) => {
+  const anio = String(req.query.anio || '');
+  if (!/^\d{4}$/.test(anio)) {
+    return res.status(400).json({ error: 'Año no válido' });
+  }
+
+  const patron = `${anio}-%`;
+  try {
+    const [resultadoGastos, resultadoIngresos, resultadoAhorros] = await Promise.all([
+      pool.query(
+        `SELECT LEFT(fecha, 7) AS mes, COALESCE(SUM(monto), 0) AS total
+         FROM gastos WHERE usuario_id = $1 AND fecha LIKE $2
+         GROUP BY LEFT(fecha, 7)`,
+        [req.usuario.id, patron]
+      ),
+      pool.query(
+        `SELECT LEFT(fecha, 7) AS mes, COALESCE(SUM(monto), 0) AS total
+         FROM ingresos WHERE usuario_id = $1 AND fecha LIKE $2
+         GROUP BY LEFT(fecha, 7)`,
+        [req.usuario.id, patron]
+      ),
+      pool.query(
+        `SELECT LEFT(fecha, 7) AS mes, categoria, COALESCE(SUM(monto), 0) AS total
+         FROM gastos
+         WHERE usuario_id = $1 AND fecha LIKE $2 AND categoria IN ('Ahorro', 'Fondo Emergencia')
+         GROUP BY LEFT(fecha, 7), categoria`,
+        [req.usuario.id, patron]
+      )
+    ]);
+
+    const meses = Array.from({ length: 12 }, (_, indice) => ({
+      mes: `${anio}-${String(indice + 1).padStart(2, '0')}`,
+      totalIngresos: 0,
+      totalGastos: 0,
+      balance: 0,
+      ahorro: 0,
+      fondoEmergencia: 0
+    }));
+    const porMes = new Map(meses.map(mes => [mes.mes, mes]));
+
+    resultadoGastos.rows.forEach(fila => {
+      const mes = porMes.get(fila.mes);
+      if (mes) mes.totalGastos = Number(fila.total);
+    });
+    resultadoIngresos.rows.forEach(fila => {
+      const mes = porMes.get(fila.mes);
+      if (mes) mes.totalIngresos = Number(fila.total);
+    });
+    resultadoAhorros.rows.forEach(fila => {
+      const mes = porMes.get(fila.mes);
+      if (!mes) return;
+      if (fila.categoria === 'Ahorro') mes.ahorro = Number(fila.total);
+      else if (fila.categoria === 'Fondo Emergencia') mes.fondoEmergencia = Number(fila.total);
+    });
+
+    meses.forEach(mes => {
+      mes.balance = mes.totalIngresos - mes.totalGastos;
+    });
+
+    res.json({ anio, meses });
+  } catch (error) {
+    console.error('Error calculando balance anual:', error.message);
+    res.status(500).json({ error: 'No se pudo calcular el balance anual' });
   }
 });
 
