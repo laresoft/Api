@@ -149,35 +149,35 @@ main {
 .leyenda-punto.ingreso { background: linear-gradient(180deg, #67e3a0, #27ae60); }
 .leyenda-punto.gasto { background: linear-gradient(180deg, #ff8d8d, #e74c3c); }
 .leyenda-punto.balance-positivo { background: linear-gradient(180deg, #7dd3fc, #3498db); }
-.leyenda-punto.balance-negativo { background: linear-gradient(180deg, #ff8fa3, #c0392b); }
 .leyenda-punto.ahorro { background: linear-gradient(180deg, #79d0ff, #3498db); }
 .leyenda-punto.fondo { background: linear-gradient(180deg, #ffd08a, #f39c12); }
 
 .grafico-anual-scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 6px;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x proximity;
+  overflow: visible;
+  padding: 0;
 }
 
 .grafico-anual {
+  --alto-grafico: 250px;
+  --banda-meses: 30px;
   display: grid;
-  grid-template-columns: 44px minmax(440px, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   gap: 8px;
-  min-width: 492px;
+  width: 100%;
+  min-width: 0;
 }
 
 .grafico-eje,
 .grafico-cuerpo {
   position: relative;
-  height: 250px;
+  height: var(--alto-grafico);
+  min-width: 0;
 }
 
 .grafico-eje-area {
   position: absolute;
   top: 0;
-  bottom: 30px;
+  bottom: var(--banda-meses);
   left: 0;
   right: 0;
   color: #7f8c96;
@@ -189,12 +189,13 @@ main {
   right: 0;
   transform: translateY(50%);
   line-height: 1;
+  white-space: nowrap;
 }
 
 .grafico-grilla {
   position: absolute;
   top: 0;
-  bottom: 30px;
+  bottom: var(--banda-meses);
   left: 0;
   right: 0;
   pointer-events: none;
@@ -218,7 +219,7 @@ main {
   inset: 0;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
 .grupo-mes {
@@ -226,17 +227,16 @@ main {
   box-sizing: border-box;
   border: 1px solid transparent;
   background: transparent;
-  padding: 0 2px;
+  padding: 0 1px;
   border-radius: 10px;
   cursor: pointer;
   min-width: 0;
-  height: 250px;
+  height: var(--alto-grafico);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   color: inherit;
   font: inherit;
-  scroll-snap-align: center;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -253,22 +253,22 @@ main {
 }
 
 .barras-mes {
-  height: 220px;
+  height: calc(var(--alto-grafico) - var(--banda-meses));
   flex-shrink: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 4px;
-  padding: 0 3px;
+  gap: 3px;
+  padding: 0 2px;
 }
 
 .barra-vertical {
   flex: 1 1 0;
   max-width: 14px;
-  min-width: 4px;
+  min-width: 2px;
   height: var(--altura, 0%);
   min-height: 0;
-  border-radius: 6px 6px 2px 2px;
+  border-radius: 5px 5px 2px 2px;
   position: relative;
   transform-origin: bottom;
   animation: crecer-barra 0.55s cubic-bezier(.2, .8, .2, 1) both;
@@ -285,7 +285,6 @@ main {
 .barra-vertical.ingreso { background: linear-gradient(180deg, #7ee8b5 0%, #2ecc71 45%, #1f9a5a 100%); }
 .barra-vertical.gasto { background: linear-gradient(180deg, #ff9b9b 0%, #ff6b6b 45%, #e74c3c 100%); }
 .barra-vertical.balance-positivo { background: linear-gradient(180deg, #8be9ff 0%, #58c7f3 45%, #3498db 100%); }
-.barra-vertical.balance-negativo { background: linear-gradient(180deg, #ff8fa3 0%, #ff5c73 45%, #c0392b 100%); }
 .barra-vertical.ahorro { background: linear-gradient(180deg, #8bd6ff 0%, #5dade2 45%, #3498db 100%); }
 .barra-vertical.fondo { background: linear-gradient(180deg, #ffe08a 0%, #ffc048 45%, #f39c12 100%); }
 
@@ -295,7 +294,7 @@ main {
 }
 
 .mes-etiqueta {
-  height: 30px;
+  height: var(--banda-meses);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -305,6 +304,7 @@ main {
   font-weight: 700;
   color: #60707d;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .grupo-mes.mes-actual .mes-etiqueta {
@@ -355,13 +355,14 @@ main {
   z-index: 2;
   margin: 0;
   padding: 8px 14px;
+  max-width: 90%;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #d7e6f3;
-  border-radius: 999px;
+  border-radius: 12px;
   color: #6a7a87;
   font-size: 0.82rem;
   font-style: italic;
-  white-space: nowrap;
+  text-align: center;
   pointer-events: none;
 }
 
@@ -385,11 +386,6 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .barra-vertical {
     animation: none;
-  }
-
-  .grafico-anual-scroll {
-    scroll-behavior: auto;
-    scroll-snap-type: none;
   }
 
   .grupo-mes {
@@ -1089,30 +1085,88 @@ button:disabled {
   .leyenda-anual {
     justify-content: flex-start;
   }
-}
 
-@media (max-width: 420px) {
   .grafico-anual {
-    grid-template-columns: 38px minmax(440px, 1fr);
-    min-width: 486px;
+    --alto-grafico: 200px;
+    --banda-meses: 26px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 6px;
   }
 
-  .grafico-eje,
-  .grafico-cuerpo,
+  .grafico-meses {
+    gap: 2px;
+  }
+
   .grupo-mes {
-    height: 220px;
+    padding: 0;
   }
 
   .barras-mes {
-    height: 190px;
+    gap: 2px;
+    padding: 0 1px;
   }
 
   .barra-vertical {
-    max-width: 11px;
+    max-width: 10px;
+    border-radius: 3px 3px 1px 1px;
+  }
+
+  .mes-etiqueta {
+    font-size: 0.6rem;
+  }
+
+  .grafico-eje-area {
+    font-size: 0.62rem;
+  }
+
+  .grafico-eje-area span:nth-child(2),
+  .grafico-eje-area span:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .panel-anual {
+    padding: 12px 10px;
+  }
+
+  .grafico-anual {
+    --alto-grafico: 180px;
+    --banda-meses: 24px;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .grafico-meses {
+    gap: 1px;
+  }
+
+  .barras-mes {
+    gap: 1px;
+    padding: 0;
+  }
+
+  .mes-etiqueta {
+    font-size: 0.54rem;
+    letter-spacing: 0;
+  }
+
+  .grafico-eje-area {
+    font-size: 0.56rem;
   }
 
   .detalle-mes {
     font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .grafico-anual {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .mes-etiqueta {
+    font-size: 0.5rem;
   }
 }
 

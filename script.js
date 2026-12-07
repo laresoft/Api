@@ -1511,8 +1511,13 @@ function formatearImporteCorto(valor) {
   const numero = Number(valor) || 0;
   const signo = numero < 0 ? '-' : '';
   const absoluto = Math.abs(numero);
-  if (absoluto >= 1000000) return `${signo}$${(absoluto / 1000000).toFixed(1)}M`;
-  if (absoluto >= 1000) return `${signo}$${(absoluto / 1000).toFixed(1)}k`;
+  if (absoluto === 0) return '$0';
+  if (absoluto >= 1000000) {
+    return `${signo}$${(absoluto / 1000000).toFixed(absoluto >= 10000000 ? 0 : 1)}M`;
+  }
+  if (absoluto >= 1000) {
+    return `${signo}$${(absoluto / 1000).toFixed(absoluto >= 10000 ? 0 : 1)}k`;
+  }
   if (absoluto >= 100) return `${signo}$${absoluto.toFixed(0)}`;
   return `${signo}$${absoluto.toFixed(2)}`;
 }
@@ -1557,7 +1562,7 @@ function mostrarDetalleMes(detalle, mes, series) {
     item.className = 'detalle-mes-item';
 
     const punto = document.createElement('span');
-    punto.className = `leyenda-punto ${serie.clave === 'balance' && valor < 0 ? 'balance-negativo' : serie.clase}`;
+    punto.className = `leyenda-punto ${serie.clase}`;
     punto.setAttribute('aria-hidden', 'true');
 
     const texto = document.createElement('span');
@@ -1626,12 +1631,9 @@ function renderizarGraficoAnual(contenedor, detalle, meses, series, anio, indice
     series.forEach((serie, indiceSerie) => {
       const valor = Number(mes[serie.clave]) || 0;
       const magnitud = Math.abs(valor);
-      const clase = serie.clave === 'balance'
-        ? (valor < 0 ? 'balance-negativo' : 'balance-positivo')
-        : serie.clase;
 
       const barra = document.createElement('span');
-      barra.className = `barra-vertical ${clase}${magnitud === 0 ? ' cero' : ''}`;
+      barra.className = `barra-vertical ${serie.clase}${magnitud === 0 ? ' cero' : ''}`;
       barra.setAttribute('aria-hidden', 'true');
       const altura = escala > 0 ? Number(Math.min(100, (magnitud / escala) * 100).toFixed(2)) : 0;
       barra.style.setProperty('--altura', `${altura}%`);
@@ -1723,7 +1725,7 @@ async function cargarDashboard() {
     renderizarGraficoAnual(dashboardResumen, detalleResumen, meses, [
       { clave: 'totalIngresos', etiqueta: 'Ingresos', clase: 'ingreso' },
       { clave: 'totalGastos', etiqueta: 'Gastos', clase: 'gasto' },
-      { clave: 'balance', etiqueta: 'Balance', clase: 'balance' }
+      { clave: 'balance', etiqueta: 'Balance', clase: 'balance-positivo' }
     ], anio, new Date().getMonth());
 
     renderizarGraficoAnual(dashboardAhorro, detalleAhorro, meses, [

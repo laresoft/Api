@@ -94,7 +94,7 @@ La sesión queda guardada en el dispositivo 30 días. Si otra persona usa el mis
 
 ### Vista de inicio y navegación
 
-Después de entrar (y de cerrar el modal de bienvenida) aparece una vista de inicio con la descripción de la aplicación (texto justificado) y un **dashboard anual** (enero a diciembre del año actual) con dos gráficas verticales de estilo futurista: **Flujo anual** (Ingresos, Gastos y Balance) y **Ahorro anual** (Ahorro y Fondo Emergencia). Las barras van una al lado de otra por mes; al tocar o pasar por un mes se muestra el detalle. Los datos salen de `GET /balance/anual?anio=YYYY` y se actualizan al abrir la app y al volver a Inicio. Un balance negativo se muestra en rojo con su valor absoluto. Los accesos a **Gastos**, **Ingresos** y **Balance** están en **Servicios**. El encabezado fijo muestra solo el título, sin nombre de usuario, y cambia según la vista: `Gastos`, `Ingresos`, `Balance Financiero`, `Servicios` o `Ajustes`; al volver al inicio (o al login) recupera `💰 Control de Gastos e Ingresos`.
+Después de entrar (y de cerrar el modal de bienvenida) aparece una vista de inicio con la descripción de la aplicación (texto justificado) y un **dashboard anual** (enero a diciembre del año actual) con dos gráficas verticales de estilo futurista: **Flujo anual** (Ingresos, Gastos y Balance) y **Ahorro anual** (Ahorro y Fondo Emergencia). Las barras van una al lado de otra por mes; al tocar o pasar por un mes se muestra el detalle. Las 12 columnas se ajustan al ancho de la pantalla, también en celulares, sin scroll horizontal. Los datos salen de `GET /balance/anual?anio=YYYY` y se actualizan al abrir la app y al volver a Inicio. El balance se muestra siempre en azul porque los gastos no superan los ingresos. Los accesos a **Gastos**, **Ingresos** y **Balance** están en **Servicios**. El encabezado fijo muestra solo el título, sin nombre de usuario, y cambia según la vista: `Gastos`, `Ingresos`, `Balance Financiero`, `Servicios` o `Ajustes`; al volver al inicio (o al login) recupera `💰 Control de Gastos e Ingresos`.
 
 En los formularios de gastos e ingresos se puede elegir cualquier fecha pasada (por ejemplo, para completar meses anteriores del dashboard). Las fechas futuras se rechazan.
 
@@ -153,7 +153,7 @@ La PWA ya está preparada (`manifest.webmanifest`, `sw.js`, iconos). La forma re
 
 El workflow regenera el proyecto Android, aplica el parche de WebAuthn desde `scripts/parchear-android.js`, firma con un keystore guardado como secrets y deja el APK firmado. No hace falta JDK ni SDK en tu PC.
 
-> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v51`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias: esta vez se agregó `@capacitor/app` para cerrar la app y manejar el botón Atrás, así que **sí hay que instalar la APK nueva** para esas dos funciones.
+> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v52`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias: esta vez se agregó `@capacitor/app` para cerrar la app y manejar el botón Atrás, así que **sí hay que instalar la APK nueva** para esas dos funciones.
 
 ### Huella y WebAuthn en la APK
 
