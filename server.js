@@ -1262,6 +1262,329 @@ function resumenEconomico(tipo, filas, ingresos, gastos) {
   return texto;
 }
 
+function formatearMesLargo(mes) {
+  const [anio, numero] = String(mes || '').split('-').map(Number);
+  if (!anio || !numero) return String(mes || '');
+  const nombres = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const nombre = nombres[numero - 1] || String(mes);
+  return `${nombre.charAt(0).toUpperCase() + nombre.slice(1)} ${anio}`;
+}
+
+function resumenFinancieroSimple({ mes, ingresos, gastos, balance, ahorro, fondoEmergencia, gastosPorTipo, gastosPorCategoria }) {
+  if (ingresos === 0 && gastos === 0) {
+    return 'Este mes todavía no tiene movimientos registrados. Cuando cargues ingresos y gastos, este resumen te va a mostrar cómo estuvo tu mes de forma simple.';
+  }
+
+  const partes = [];
+  partes.push(`En ${formatearMesLargo(mes).toLowerCase()} ingresaron $${ingresos.toFixed(2)} y salieron $${gastos.toFixed(2)} en gastos.`);
+
+  if (ingresos === 0) {
+    partes.push(`Como no hubo ingresos registrados, el mes quedó con un saldo negativo de $${Math.abs(balance).toFixed(2)}.`);
+  } else if (balance >= 0) {
+    const margen = (balance / ingresos) * 100;
+    partes.push(`Te quedó un saldo a favor de $${balance.toFixed(2)}, que representa el ${margen.toFixed(1)}% de lo que ingresó.`);
+  } else {
+    partes.push(`Gastaste más de lo que ingresó, por eso el mes cerró con un faltante de $${Math.abs(balance).toFixed(2)}.`);
+  }
+
+  if (ahorro > 0 || fondoEmergencia > 0) {
+    const detalles = [];
+    if (ahorro > 0) detalles.push(`$${ahorro.toFixed(2)} para ahorro`);
+    if (fondoEmergencia > 0) detalles.push(`$${fondoEmergencia.toFixed(2)} para fondo de emergencia`);
+    partes.push(`Además separaste ${detalles.join(' y ')}. Estos montos ya están incluidos dentro de tus gastos.`);
+  } else {
+    partes.push('Este mes no se registraron montos en ahorro ni en fondo de emergencia.');
+  }
+
+  if (gastosPorCategoria.length > 0) {
+    const principal = gastosPorCategoria[0];
+    const participacion = gastos > 0 ? (principal.total / gastos) * 100 : 0;
+    partes.push(`La categoría donde más dinero se fue fue ${principal.nombre} ($${principal.total.toFixed(2)}, ${participacion.toFixed(1)}% del gasto total).`);
+  }
+
+  if (gastosPorTipo.length > 0) {
+    const tipoPrincipal = gastosPorTipo[0];
+    partes.push(`Por tipo de gasto, lo que más pesó fue ${tipoPrincipal.nombre}.`);
+  }
+
+  if (balance < 0 && gastosPorCategoria.length > 0) {
+    partes.push(`Sugerencia: revisá primero ${gastosPorCategoria[0].nombre}, porque es donde hubo más salida de dinero este mes.`);
+  } else if (balance >= 0 && (ahorro > 0 || fondoEmergencia > 0)) {
+    partes.push('Sugerencia: vas bien. Mantener este hábito de separar ahorro o fondo de emergencia ayuda a tener más respaldo.');
+  } else if (balance >= 0) {
+    partes.push('Sugerencia: si podés, separar aunque sea un monto chico para ahorro o fondo de emergencia puede ayudarte más adelante.');
+  } else {
+    partes.push('Sugerencia: para el próximo mes, intentá ajustar los gastos más grandes para que no superen lo que ingresa.');
+  }
+
+  return partes.join(' ');
+}
+
+function agruparPorNombre(filas, obtenerNombre, obtenerMonto = fila => Number(fila.monto) || 0) {
+  const mapa = new Map();
+  filas.forEach(fila => {
+    const nombre = obtenerNombre(fila) || 'Sin dato';
+    mapa.set(nombre, (mapa.get(nombre) || 0) + obtenerMonto(fila));
+  });
+  return Array.from(mapa, ([nombre, total]) => ({ nombre, total }))
+    .sort((a, b) => b.total - a.total);
+}
+
+function asegurarEspacioPDF(doc, y, altoNecesario) {
+  const limite = doc.page.height - doc.page.margins.bottom;
+  if (y + altoNecesario <= limite) return y;
+  doc.addPage();
+  return doc.page.margins.top;
+}
+
+function dibujarLineaPDF(doc, x, y, ancho) {
+  doc.moveTo(x, y).lineTo(x + ancho, y).strokeColor('#d7e1ea').lineWidth(1).stroke();
+  return y;
+}
+
+function dibujarTituloSeccionPDF(doc, titulo, x, y, ancho) {
+  const alto = 22;
+  y = asegurarEspacioPDF(doc, y, alto);
+  doc.font('Helvetica-Bold').fontSize(11).fillColor('#203546').text(titulo, x, y, { width: ancho });
+  return y + alto;
+}
+
+function dibujarTablaPDF(doc, { x, y, ancho, columnas, filas, vacio }) {
+  const altoEncabezado = 18;
+  y = asegurarEspacioPDF(doc, y, altoEncabezado + 20);
+  doc.font('Helvetica-Bold').fontSize(9).fillColor('#203546');
+  columnas.forEach(col => {
+    doc.text(col.titulo, col.x, y, { width: col.ancho, align: col.align || 'left' });
+  });
+  y += 14;
+  dibujarLineaPDF(doc, x, y, ancho);
+  y += 8;
+
+  doc.font('Helvetica').fontSize(9).fillColor('#333333');
+  if (!filas.length) {
+    y = asegurarEspacioPDF(doc, y, 18);
+    doc.text(vacio, x, y, { width: ancho });
+    return y + 18;
+  }
+
+  filas.forEach(fila => {
+    const alto = Math.max(...columnas.map(col => {
+      const valor = String(fila[col.clave] ?? '');
+      return doc.heightOfString(valor, { width: col.ancho, align: col.align || 'left' });
+    })) + 8;
+
+    if (y + alto > doc.page.height - doc.page.margins.bottom) {
+      doc.addPage();
+      y = doc.page.margins.top;
+      doc.font('Helvetica-Bold').fontSize(9).fillColor('#203546');
+      columnas.forEach(col => {
+        doc.text(col.titulo, col.x, y, { width: col.ancho, align: col.align || 'left' });
+      });
+      y += 14;
+      dibujarLineaPDF(doc, x, y, ancho);
+      y += 8;
+      doc.font('Helvetica').fontSize(9).fillColor('#333333');
+    }
+
+    columnas.forEach(col => {
+      const valor = String(fila[col.clave] ?? '');
+      doc.text(valor, col.x, y, { width: col.ancho, align: col.align || 'left' });
+    });
+    y += alto;
+  });
+
+  return y;
+}
+
+function dibujarTarjetaPDF(doc, { x, y, ancho, alto, titulo, valor, detalle, color }) {
+  doc.save();
+  doc.roundedRect(x, y, ancho, alto, 8).lineWidth(1).strokeColor('#d7e1ea').fillAndStroke('#f8fbfd', '#d7e1ea');
+  doc.fillColor('#5d6d7a').font('Helvetica').fontSize(8).text(titulo, x + 10, y + 10, { width: ancho - 20 });
+  doc.fillColor(color).font('Helvetica-Bold').fontSize(14).text(valor, x + 10, y + 24, { width: ancho - 20 });
+  if (detalle) {
+    doc.fillColor('#5d6d7a').font('Helvetica').fontSize(8).text(detalle, x + 10, y + 44, { width: ancho - 20 });
+  }
+  doc.restore();
+}
+
+// Generar el PDF del resumen financiero mensual
+async function generarPDFResumenBalance({ mes, usuarioId, email }) {
+  const patron = `${mes}%`;
+  const [resultadoIngresos, resultadoGastos] = await Promise.all([
+    pool.query(
+      `SELECT fecha, descripcion, monto
+       FROM ingresos WHERE usuario_id = $1 AND fecha LIKE $2
+       ORDER BY fecha DESC, id DESC`,
+      [usuarioId, patron]
+    ),
+    pool.query(
+      `SELECT fecha, categoria, descripcion, monto, tipo
+       FROM gastos WHERE usuario_id = $1 AND fecha LIKE $2
+       ORDER BY fecha DESC, id DESC`,
+      [usuarioId, patron]
+    )
+  ]);
+
+  const ingresosFilas = resultadoIngresos.rows;
+  const gastosFilas = resultadoGastos.rows;
+  const totalIngresos = ingresosFilas.reduce((suma, fila) => suma + Number(fila.monto), 0);
+  const totalGastos = gastosFilas.reduce((suma, fila) => suma + Number(fila.monto), 0);
+  const balance = totalIngresos - totalGastos;
+  const ahorro = gastosFilas
+    .filter(fila => fila.categoria === 'Ahorro')
+    .reduce((suma, fila) => suma + Number(fila.monto), 0);
+  const fondoEmergencia = gastosFilas
+    .filter(fila => fila.categoria === 'Fondo Emergencia')
+    .reduce((suma, fila) => suma + Number(fila.monto), 0);
+
+  const gastosPorTipo = agruparPorNombre(gastosFilas, fila => fila.tipo || 'Sin tipo');
+  const gastosPorCategoria = agruparPorNombre(gastosFilas, fila => fila.categoria || 'Sin categoría');
+  const comentario = resumenFinancieroSimple({
+    mes,
+    ingresos: totalIngresos,
+    gastos: totalGastos,
+    balance,
+    ahorro,
+    fondoEmergencia,
+    gastosPorTipo,
+    gastosPorCategoria
+  });
+
+  const emision = new Date().toISOString().slice(0, 10);
+
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 45 });
+    const partes = [];
+
+    doc.on('data', parte => partes.push(parte));
+    doc.on('end', () => resolve(Buffer.concat(partes)));
+    doc.on('error', reject);
+
+    const x = doc.page.margins.left;
+    const ancho = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    let y = doc.y;
+
+    doc.font('Helvetica-Bold').fontSize(20).fillColor('#203546').text('Cuentas', x, y, { align: 'center', width: ancho });
+    y = doc.y + 4;
+    doc.font('Helvetica-Bold').fontSize(13).fillColor('#2c5f7c').text('Resumen financiero mensual', x, y, { align: 'center', width: ancho });
+    y = doc.y + 6;
+    doc.font('Helvetica').fontSize(10).fillColor('#5d6d7a')
+      .text(`${formatearMesLargo(mes)}  |  Emitido: ${emision}  |  Usuario: ${email || '-'}`, x, y, { align: 'center', width: ancho });
+    y = doc.y + 16;
+
+    const espacioTarjeta = 10;
+    const anchoTarjeta = (ancho - espacioTarjeta * 2) / 3;
+    const altoTarjeta = 62;
+    const tarjetas = [
+      { titulo: 'Ingresos', valor: `$${totalIngresos.toFixed(2)}`, detalle: 'Todo lo que entró en el mes', color: '#1f8f5f' },
+      { titulo: 'Gastos', valor: `$${totalGastos.toFixed(2)}`, detalle: 'Todo lo que salió en el mes', color: '#c94b4b' },
+      { titulo: 'Balance', valor: `$${balance.toFixed(2)}`, detalle: balance >= 0 ? 'Te quedó saldo a favor' : 'Salió más de lo que entró', color: balance >= 0 ? '#1a6f8a' : '#c94b4b' }
+    ];
+    tarjetas.forEach((tarjeta, indice) => {
+      dibujarTarjetaPDF(doc, {
+        x: x + indice * (anchoTarjeta + espacioTarjeta),
+        y,
+        ancho: anchoTarjeta,
+        alto: altoTarjeta,
+        ...tarjeta
+      });
+    });
+    y += altoTarjeta + 10;
+
+    const anchoTarjetaPequena = (ancho - espacioTarjeta) / 2;
+    [
+      { titulo: 'Ahorro', valor: `$${ahorro.toFixed(2)}`, detalle: 'Parte guardada dentro de tus gastos', color: '#2c8a5b' },
+      { titulo: 'Fondo de emergencia', valor: `$${fondoEmergencia.toFixed(2)}`, detalle: 'Respaldo para imprevistos', color: '#2f6fb0' }
+    ].forEach((tarjeta, indice) => {
+      dibujarTarjetaPDF(doc, {
+        x: x + indice * (anchoTarjetaPequena + espacioTarjeta),
+        y,
+        ancho: anchoTarjetaPequena,
+        alto: altoTarjeta,
+        ...tarjeta
+      });
+    });
+    y += altoTarjeta + 18;
+
+    y = dibujarTituloSeccionPDF(doc, 'En palabras simples', x, y, ancho);
+    doc.font('Helvetica').fontSize(9.5).fillColor('#333333');
+    const altoComentario = doc.heightOfString(comentario, { width: ancho, lineGap: 2 });
+    y = asegurarEspacioPDF(doc, y, altoComentario + 10);
+    doc.text(comentario, x, y, { width: ancho, lineGap: 2 });
+    y = doc.y + 14;
+
+    const columnasIngresos = [
+      { clave: 'fecha', titulo: 'Fecha', x: x, ancho: 70 },
+      { clave: 'descripcion', titulo: 'Descripción', x: x + 75, ancho: ancho - 160 },
+      { clave: 'monto', titulo: 'Monto', x: x + ancho - 80, ancho: 80, align: 'right' }
+    ];
+    y = dibujarTituloSeccionPDF(doc, 'Ingresos del mes', x, y, ancho);
+    y = dibujarTablaPDF(doc, {
+      x,
+      y,
+      ancho,
+      columnas: columnasIngresos,
+      filas: ingresosFilas.map(fila => ({
+        fecha: fila.fecha,
+        descripcion: fila.descripcion,
+        monto: `$${Number(fila.monto).toFixed(2)}`
+      })),
+      vacio: 'No hubo ingresos registrados en este mes.'
+    });
+    y = asegurarEspacioPDF(doc, y, 20);
+    doc.font('Helvetica-Bold').fontSize(9).fillColor('#203546')
+      .text(`Total de ingresos: $${totalIngresos.toFixed(2)}`, x, y + 4, { width: ancho, align: 'right' });
+    y = doc.y + 14;
+
+    const columnasTipo = [
+      { clave: 'nombre', titulo: 'Tipo de gasto', x: x, ancho: ancho - 180 },
+      { clave: 'monto', titulo: 'Monto', x: x + ancho - 170, ancho: 80, align: 'right' },
+      { clave: 'porcentaje', titulo: '% del gasto', x: x + ancho - 80, ancho: 80, align: 'right' }
+    ];
+    y = dibujarTituloSeccionPDF(doc, 'Gastos por tipo', x, y, ancho);
+    y = dibujarTablaPDF(doc, {
+      x,
+      y,
+      ancho,
+      columnas: columnasTipo,
+      filas: gastosPorTipo.map(item => ({
+        nombre: item.nombre,
+        monto: `$${item.total.toFixed(2)}`,
+        porcentaje: `${(totalGastos > 0 ? (item.total / totalGastos) * 100 : 0).toFixed(1)}%`
+      })),
+      vacio: 'No hubo gastos registrados en este mes.'
+    });
+    y += 10;
+
+    const columnasCategoria = [
+      { clave: 'nombre', titulo: 'Categoría', x: x, ancho: ancho - 180 },
+      { clave: 'monto', titulo: 'Monto', x: x + ancho - 170, ancho: 80, align: 'right' },
+      { clave: 'porcentaje', titulo: '% del gasto', x: x + ancho - 80, ancho: 80, align: 'right' }
+    ];
+    y = dibujarTituloSeccionPDF(doc, 'Gastos por categoría', x, y, ancho);
+    y = dibujarTablaPDF(doc, {
+      x,
+      y,
+      ancho,
+      columnas: columnasCategoria,
+      filas: gastosPorCategoria.map(item => ({
+        nombre: item.nombre,
+        monto: `$${item.total.toFixed(2)}`,
+        porcentaje: `${(totalGastos > 0 ? (item.total / totalGastos) * 100 : 0).toFixed(1)}%`
+      })),
+      vacio: 'No hubo gastos registrados en este mes.'
+    });
+    y += 10;
+
+    y = asegurarEspacioPDF(doc, y, 40);
+    doc.font('Helvetica').fontSize(8.5).fillColor('#5d6d7a')
+      .text('Nota: Ahorro y Fondo de emergencia son categorías de gasto que te ayudan a separar dinero. Por eso también aparecen dentro de los gastos del mes.', x, y, { width: ancho });
+
+    doc.end();
+  });
+}
+
 // Generar el PDF en memoria: sirve tanto para descargarlo como para adjuntarlo
 async function generarPDFReporte({ tipo, modo, valor, usuarioId, email }) {
   const columnas = tipo === 'gastos'
@@ -1500,6 +1823,66 @@ app.post('/reporte/email', requerirAuth, async (req, res) => {
   } catch (error) {
     console.error('Error al enviar reporte por correo:', error.message);
     res.status(500).json({ error: 'No se pudo enviar el reporte por correo' });
+  }
+});
+
+function parametrosResumenBalance(req, res) {
+  const mes = String(req.query.mes || '');
+  if (!/^\d{4}-\d{2}$/.test(mes)) {
+    res.status(400).json({ error: 'Mes no válido para el resumen' });
+    return null;
+  }
+  return { mes };
+}
+
+// Descargar el PDF del resumen financiero mensual (navegadores)
+app.get('/reporte/balance', requerirAuth, async (req, res) => {
+  const parametros = parametrosResumenBalance(req, res);
+  if (!parametros) return;
+
+  try {
+    const buffer = await generarPDFResumenBalance({
+      ...parametros,
+      usuarioId: req.usuario.id,
+      email: req.usuario.email
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="resumen-financiero-${parametros.mes}.pdf"`);
+    res.send(buffer);
+  } catch (error) {
+    console.error('Error al generar resumen financiero:', error.message);
+    res.status(500).json({ error: 'No se pudo generar el resumen financiero' });
+  }
+});
+
+// Enviar el PDF del resumen financiero al correo de la cuenta (WebView de la APK)
+app.post('/reporte/balance/email', requerirAuth, async (req, res) => {
+  const parametros = parametrosResumenBalance(req, res);
+  if (!parametros) return;
+
+  if (!req.usuario.email) {
+    return res.status(400).json({ error: 'La cuenta no tiene un correo asociado' });
+  }
+
+  try {
+    const nombreArchivo = `resumen-financiero-${parametros.mes}.pdf`;
+    const buffer = await generarPDFResumenBalance({
+      ...parametros,
+      usuarioId: req.usuario.id,
+      email: req.usuario.email
+    });
+
+    await enviarReportePorCorreo({
+      para: req.usuario.email,
+      nombreArchivo,
+      buffer
+    });
+
+    res.json({ mensaje: `Te enviamos el resumen financiero a ${req.usuario.email}` });
+  } catch (error) {
+    console.error('Error al enviar resumen financiero por correo:', error.message);
+    res.status(500).json({ error: 'No se pudo enviar el resumen financiero por correo' });
   }
 });
 

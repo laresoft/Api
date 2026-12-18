@@ -1027,6 +1027,8 @@ const resultadoIngresos = document.getElementById('resultado-ingresos');
 const btnPdfIngresos = document.getElementById('btn-pdf-ingresos');
 const mesBalance = document.getElementById('mes-balance');
 const resultadoBalance = document.getElementById('resultado-balance');
+const btnPdfBalance = document.getElementById('btn-pdf-balance');
+const mensajePdfBalance = document.getElementById('mensaje-pdf-balance');
 
 // Elementos del DOM para cambiar contraseña
 const formContrasena = document.getElementById('form-contrasena');
@@ -1403,6 +1405,54 @@ async function descargarReporte(tipo) {
 btnPdfGastos.addEventListener('click', () => descargarReporte('gastos'));
 btnPdfIngresos.addEventListener('click', () => descargarReporte('ingresos'));
 
+async function descargarResumenBalance() {
+  const mes = mesBalance.value;
+  if (!mes) {
+    mensajePdfBalance.textContent = 'Elegí un mes para generar el resumen financiero.';
+    mensajePdfBalance.className = 'mensaje-pdf-balance error';
+    return;
+  }
+
+  const textoOriginal = btnPdfBalance.textContent;
+  btnPdfBalance.disabled = true;
+  btnPdfBalance.textContent = '⏳ Generando resumen...';
+  mensajePdfBalance.textContent = '';
+  mensajePdfBalance.className = 'mensaje-pdf-balance';
+
+  try {
+    if (esWebViewAndroid()) {
+      const nombreArchivo = `resumen-financiero-${mes}.pdf`;
+
+      if (pluginsGuardadoDisponibles()) {
+        const blob = await apiBlob(`/reporte/balance?mes=${encodeURIComponent(mes)}`);
+        await guardarConPluginNativo(blob, nombreArchivo);
+        mensajePdfBalance.textContent = 'Resumen guardado en el celular.';
+        mensajePdfBalance.classList.add('ok');
+      } else {
+        const data = await apiJSON(`/reporte/balance/email?mes=${encodeURIComponent(mes)}`, { method: 'POST' });
+        mensajePdfBalance.textContent = `${data.mensaje}. Revisá tu correo: el PDF está adjunto.`;
+        mensajePdfBalance.classList.add('ok');
+      }
+      return;
+    }
+
+    const blob = await apiBlob(`/reporte/balance?mes=${encodeURIComponent(mes)}`);
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    mensajePdfBalance.textContent = 'Resumen listo. Se abrió en una nueva pestaña para verlo o descargarlo.';
+    mensajePdfBalance.classList.add('ok');
+  } catch (error) {
+    mensajePdfBalance.textContent = error.message || 'No se pudo generar el resumen financiero.';
+    mensajePdfBalance.classList.add('error');
+  } finally {
+    btnPdfBalance.disabled = false;
+    btnPdfBalance.textContent = textoOriginal;
+  }
+}
+
+btnPdfBalance.addEventListener('click', descargarResumenBalance);
+
 // Manejar formulario de ingreso
 formIngreso.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1749,10 +1799,17 @@ async function calcularBalance() {
 
   const mes = mesBalance.value;
 
+  if (mensajePdfBalance) {
+    mensajePdfBalance.textContent = '';
+    mensajePdfBalance.className = 'mensaje-pdf-balance';
+  }
+
   if (!mes) {
     resultadoBalance.innerHTML = '<p>Elige un mes para calcular el balance.</p>';
+    if (btnPdfBalance) btnPdfBalance.disabled = true;
     return;
   }
+  if (btnPdfBalance) btnPdfBalance.disabled = false;
 
   try {
     const data = await obtenerBalance(mes);

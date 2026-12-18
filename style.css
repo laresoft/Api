@@ -738,6 +738,31 @@ button:disabled {
 .balance-tarjeta.ahorro strong { color: #27ae60; }
 .balance-tarjeta.fondo strong { color: #2980b9; }
 
+.accion-balance-pdf {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.accion-balance-pdf .btn-secundario {
+  width: auto;
+  min-width: 220px;
+}
+
+.mensaje-pdf-balance {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.mensaje-pdf-balance.ok {
+  color: #1a6273;
+}
+
+.mensaje-pdf-balance.error {
+  color: #c0392b;
+}
+
 /* Resultados */
 #resultado-gastos, #resultado-ingresos, #resultado-balance {
   margin-top: 15px;
@@ -1378,6 +1403,18 @@ button:disabled {
   .btn-secundario:hover {
     background: #17324d;
     color: #9acbff;
+  }
+
+  .mensaje-pdf-balance {
+    color: #aab6c2;
+  }
+
+  .mensaje-pdf-balance.ok {
+    color: #7ee787;
+  }
+
+  .mensaje-pdf-balance.error {
+    color: #ff7b72;
   }
 
   #modal-bienvenida,

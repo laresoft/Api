@@ -170,6 +170,8 @@ En **Ajustes**, la lista de huellas no muestra texto: solo el botón **Quitar** 
 ### Reportes PDF en la APK
 El WebView de Android no permite descargas con `<a download>` ni `window.print()`. Por eso, dentro de la APK el botón dice **📧 Enviar PDF** y manda el archivo adjunto al correo de la cuenta (Brevo). En Safari/Chrome el botón descarga el PDF directamente. Los PDF de Gastos del mes incluyen, además del detalle y el total, dos líneas con la suma de **Ahorro** y de **Fondo Emergencia** registradas en ese mes. Los PDF por día no las incluyen.
 
+Además, en **Balance Financiero** hay un botón **📄 Resumen financiero PDF** debajo del balance del mes seleccionado: genera un resumen del mes con ingresos (detalle), gastos por tipo y por categoría, balance, ahorro y fondo de emergencia, más una lectura simple en lenguaje claro. En navegador se abre para verlo/descargarlo; en la APK se envía por correo.
+
 Para guardar el PDF desde la propia app (sin correo), sí hace falta recompilar la APK agregando los plugins:
 
 ```bash
