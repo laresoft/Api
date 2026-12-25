@@ -1004,6 +1004,7 @@ async function verificarSesion() {
 const formGasto = document.getElementById('form-gasto');
 const categoriaGasto = document.getElementById('categoria-gasto');
 const descripcionGasto = document.getElementById('descripcion-gasto');
+const montoGasto = document.getElementById('monto-gasto');
 const modoFecha = document.getElementById('modo-fecha');
 const modoMes = document.getElementById('modo-mes');
 const campoFecha = document.getElementById('campo-fecha');
@@ -1017,6 +1018,7 @@ const btnPdfGastos = document.getElementById('btn-pdf-gastos');
 const formIngreso = document.getElementById('form-ingreso');
 const fechaIngreso = document.getElementById('fecha-ingreso');
 const descripcionIngreso = document.getElementById('descripcion-ingreso');
+const montoIngreso = document.getElementById('monto-ingreso');
 const modoIngresoFecha = document.getElementById('modo-ingreso-fecha');
 const modoIngresoMes = document.getElementById('modo-ingreso-mes');
 const campoIngresoFecha = document.getElementById('campo-ingreso-fecha');
@@ -1084,6 +1086,48 @@ categoriaGasto.addEventListener('change', (e) => {
   }
 });
 
+// Campos de monto: teclado numérico en el celular y hasta 2 decimales.
+// En la APK el WebView no siempre abre el teclado al tocar un input, por eso forzamos el foco.
+function sanearMonto(valor) {
+  let texto = String(valor || '').replace(',', '.').replace(/[^\d.]/g, '');
+  const punto = texto.indexOf('.');
+  if (punto !== -1) {
+    texto = texto.slice(0, punto + 1) + texto.slice(punto + 1).replace(/\./g, '');
+  }
+  const partes = texto.split('.');
+  if (partes.length === 2 && partes[1].length > 2) {
+    texto = `${partes[0]}.${partes[1].slice(0, 2)}`;
+  }
+  if (texto.startsWith('.')) texto = `0${texto}`;
+  return texto;
+}
+
+function configurarCampoMonto(input) {
+  input.addEventListener('click', () => input.focus());
+  input.addEventListener('input', () => {
+    const anterior = input.value;
+    const saneado = sanearMonto(anterior);
+    if (saneado === anterior) return;
+    const posicion = input.selectionStart ?? saneado.length;
+    const permitidosAntes = sanearMonto(anterior.slice(0, posicion)).length;
+    input.value = saneado;
+    const nuevaPosicion = Math.min(permitidosAntes, saneado.length);
+    input.setSelectionRange(nuevaPosicion, nuevaPosicion);
+  });
+  input.addEventListener('blur', () => {
+    input.value = sanearMonto(input.value).replace(/\.$/, '');
+  });
+}
+
+function leerMontoValido(input) {
+  const texto = sanearMonto(input.value).replace(/\.$/, '');
+  input.value = texto;
+  return /^\d+(\.\d{1,2})?$/.test(texto) && Number(texto) > 0 ? Number(texto) : null;
+}
+
+configurarCampoMonto(montoGasto);
+configurarCampoMonto(montoIngreso);
+
 // Manejar formulario de gasto
 formGasto.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1091,10 +1135,10 @@ formGasto.addEventListener('submit', async (e) => {
   const fecha = document.getElementById('fecha-gasto').value;
   const categoria = categoriaGasto.value;
   const descripcion = descripcionGasto.value;
-  const monto = Number(document.getElementById('monto-gasto').value);
+  const monto = leerMontoValido(montoGasto);
 
-  if (!fecha || !categoria || !descripcion || isNaN(monto) || monto <= 0) {
-    alert('Por favor complete todos los campos correctamente');
+  if (!fecha || !categoria || !descripcion || monto === null) {
+    alert('Por favor complete todos los campos correctamente (el monto debe ser mayor a 0, hasta 2 decimales)');
     return;
   }
 
@@ -1459,10 +1503,10 @@ formIngreso.addEventListener('submit', async (e) => {
 
   const fecha = document.getElementById('fecha-ingreso').value;
   const descripcion = descripcionIngreso.value;
-  const monto = Number(document.getElementById('monto-ingreso').value);
+  const monto = leerMontoValido(montoIngreso);
 
-  if (!fecha || !descripcion || isNaN(monto) || monto <= 0) {
-    alert('Por favor complete todos los campos correctamente');
+  if (!fecha || !descripcion || monto === null) {
+    alert('Por favor complete todos los campos correctamente (el monto debe ser mayor a 0, hasta 2 decimales)');
     return;
   }
 
