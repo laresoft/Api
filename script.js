@@ -1313,18 +1313,52 @@ function modoSeleccionado() {
   return modoMes.checked ? 'mes' : 'fecha';
 }
 
+let categoriaFiltroGastos = '';
+
 // Muestra u oculta el calendario según el modo elegido, y recarga la lista
 function actualizarCampos() {
   const modo = modoSeleccionado();
   campoFecha.classList.toggle('oculto', modo !== 'fecha');
   campoMes.classList.toggle('oculto', modo !== 'mes');
+  if (modo !== 'mes') categoriaFiltroGastos = '';
   cargarGastos();
 }
 
 modoFecha.addEventListener('change', actualizarCampos);
 modoMes.addEventListener('change', actualizarCampos);
 fechaLista.addEventListener('change', cargarGastos);
-mesLista.addEventListener('change', cargarGastos);
+mesLista.addEventListener('change', () => {
+  categoriaFiltroGastos = '';
+  cargarGastos();
+});
+
+// Dibuja solo los gastos del mes que corresponden a la categoría elegida
+function renderizarListaGastos(data, categoria = '') {
+  const contenedor = resultadoGastos.querySelector('#lista-gastos-filtrada') || resultadoGastos;
+  const filtrados = categoria ? data.filter(gasto => gasto.categoria === categoria) : data;
+  let html = '';
+
+  if (categoria) {
+    const totalCategoria = filtrados.reduce((suma, gasto) => suma + gasto.monto, 0);
+    html += `<p class="filtro-categoria-total">${categoria}: $${totalCategoria.toFixed(2)} · ${filtrados.length} gasto${filtrados.length === 1 ? '' : 's'}</p>`;
+  }
+
+  if (filtrados.length === 0) {
+    html += '<p>No hay gastos registrados para el criterio seleccionado.</p>';
+  } else {
+    filtrados.forEach(gasto => {
+      html += `<div class="item-gasto">
+        <div>
+          <strong>${gasto.categoria}: ${gasto.descripcion}</strong>
+          <br><small>$${gasto.monto.toFixed(2)} - ${gasto.fecha} - ${gasto.tipo}</small>
+        </div>
+        <button type="button" class="btn-eliminar" onclick="eliminarGasto(${gasto.id})">🗑️ Eliminar</button>
+      </div>`;
+    });
+  }
+
+  contenedor.innerHTML = html;
+}
 
 // Cargar lista de gastos según el modo elegido
 async function cargarGastos() {
@@ -1342,31 +1376,56 @@ async function cargarGastos() {
 
   try {
     const data = await apiJSON(`/gastos?${consulta}`);
-    let html = '';
+    resultadoGastos.replaceChildren();
 
     if (modo === 'mes') {
       const total = data.reduce((suma, gasto) => suma + gasto.monto, 0);
-      html += `<div class="resumen-mes">
-        <strong>Total del mes: $${total.toFixed(2)}</strong>
-        <br><small>${data.length} gasto${data.length === 1 ? '' : 's'} registrado${data.length === 1 ? '' : 's'}</small>
-      </div>`;
-    }
+      const resumen = document.createElement('div');
+      resumen.className = 'resumen-mes';
+      resumen.innerHTML = `<strong>Total del mes: $${total.toFixed(2)}</strong>
+        <br><small>${data.length} gasto${data.length === 1 ? '' : 's'} registrado${data.length === 1 ? '' : 's'}</small>`;
+      resultadoGastos.appendChild(resumen);
 
-    if (data.length === 0) {
-      html += '<p>No hay gastos registrados para el criterio seleccionado.</p>';
-    } else {
-      data.forEach(gasto => {
-        html += `<div class="item-gasto">
-          <div>
-            <strong>${gasto.categoria}: ${gasto.descripcion}</strong>
-            <br><small>$${gasto.monto.toFixed(2)} - ${gasto.fecha} - ${gasto.tipo}</small>
-          </div>
-          <button type="button" class="btn-eliminar" onclick="eliminarGasto(${gasto.id})">🗑️ Eliminar</button>
-        </div>`;
+      const filtro = document.createElement('div');
+      filtro.className = 'campo filtro-categoria';
+      const etiqueta = document.createElement('label');
+      etiqueta.htmlFor = 'categoria-filtro-gastos';
+      etiqueta.textContent = 'Filtrar por categoría:';
+      const selector = document.createElement('select');
+      selector.id = 'categoria-filtro-gastos';
+
+      const todas = document.createElement('option');
+      todas.value = '';
+      todas.textContent = 'Todas las categorías';
+      selector.appendChild(todas);
+
+      const categorias = [...new Set(data.map(gasto => gasto.categoria))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'es'));
+      categorias.forEach(categoria => {
+        const opcion = document.createElement('option');
+        opcion.value = categoria;
+        opcion.textContent = categoria;
+        selector.appendChild(opcion);
       });
-    }
+      if (!categorias.includes(categoriaFiltroGastos)) categoriaFiltroGastos = '';
+      selector.value = categoriaFiltroGastos;
 
-    resultadoGastos.innerHTML = html;
+      selector.addEventListener('change', () => {
+        categoriaFiltroGastos = selector.value;
+        renderizarListaGastos(data, categoriaFiltroGastos);
+      });
+
+      filtro.appendChild(etiqueta);
+      filtro.appendChild(selector);
+      resultadoGastos.appendChild(filtro);
+
+      const lista = document.createElement('div');
+      lista.id = 'lista-gastos-filtrada';
+      resultadoGastos.appendChild(lista);
+      renderizarListaGastos(data, categoriaFiltroGastos);
+    } else {
+      renderizarListaGastos(data);
+    }
   } catch (error) {
     resultadoGastos.innerHTML = `<p>${error.message}</p>`;
   }
@@ -1569,10 +1628,15 @@ async function descargarReporte(tipo) {
   boton.textContent = '⏳ Generando...';
 
   try {
-    const consulta = `tipo=${tipo}&modo=${modo}&valor=${encodeURIComponent(valor)}`;
+    const categoriaFiltro = esGasto && modo === 'mes' ? categoriaFiltroGastos : '';
+    const sufijo = categoriaFiltro
+      ? `-${categoriaFiltro.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+      : '';
+    const consulta = `tipo=${tipo}&modo=${modo}&valor=${encodeURIComponent(valor)}`
+      + (categoriaFiltro ? `&categoria=${encodeURIComponent(categoriaFiltro)}` : '');
+    const nombreArchivo = `reporte-${tipo}-${valor}${sufijo}.pdf`;
 
     if (esWebViewAndroid()) {
-      const nombreArchivo = `reporte-${tipo}-${valor}.pdf`;
 
       if (pluginsGuardadoDisponibles()) {
         const blob = await apiBlob(`/reporte?${consulta}`);
@@ -1588,7 +1652,7 @@ async function descargarReporte(tipo) {
     const url = URL.createObjectURL(blob);
     const enlace = document.createElement('a');
     enlace.href = url;
-    enlace.download = `reporte-${tipo}-${valor}.pdf`;
+    enlace.download = nombreArchivo;
     document.body.appendChild(enlace);
     enlace.click();
     enlace.remove();

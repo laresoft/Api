@@ -155,7 +155,7 @@ La PWA ya está preparada (`manifest.webmanifest`, `sw.js`, iconos). La forma re
 
 El workflow regenera el proyecto Android, aplica el parche de WebAuthn desde `scripts/parchear-android.js`, firma con un keystore guardado como secrets y deja el APK firmado. No hace falta JDK ni SDK en tu PC.
 
-> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v61`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias: esta vez se agregó `@capacitor/app` para cerrar la app y manejar el botón Atrás, así que **sí hay que instalar la APK nueva** para esas dos funciones.
+> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v62`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias: esta vez se agregó `@capacitor/app` para cerrar la app y manejar el botón Atrás, así que **sí hay que instalar la APK nueva** para esas dos funciones.
 
 ### Huella y WebAuthn en la APK
 
@@ -171,6 +171,8 @@ En **Ajustes**, la lista de huellas no muestra texto: solo el botón **Quitar** 
 
 ### Reportes PDF en la APK
 El WebView de Android no permite descargas con `<a download>` ni `window.print()`. Por eso, dentro de la APK el botón dice **📧 Enviar PDF** y manda el archivo adjunto al correo de la cuenta (Brevo). En Safari/Chrome el botón descarga el PDF directamente. Los PDF de Gastos del mes incluyen, además del detalle y el total, dos líneas con la suma de **Ahorro** y de **Fondo Emergencia** registradas en ese mes. Los PDF por día no las incluyen.
+
+En **Gastos → Por mes**, debajo del **Total del mes** hay un selector **Filtrar por categoría** con `Todas las categorías` y las categorías presentes en ese mes: al elegir una se listan **solo** sus gastos con el subtotal correspondiente. El botón **📄 PDF** (o **📧 Enviar PDF** en la APK) respeta exactamente lo listado: si hay una categoría elegida, el PDF trae solo esos gastos, el encabezado indica la categoría y el resumen de Ingresos/Gastos/Balance del mes completo queda etiquetado por separado (se omiten las líneas de Ahorro/Fondo y el comentario económico del mes).
 
 Además, en **Balance Financiero** hay un botón **📄 Resumen financiero PDF** debajo del balance del mes seleccionado: genera un resumen del mes con ingresos (detalle), gastos por tipo y por categoría, balance, ahorro y fondo de emergencia, más una lectura simple en lenguaje claro. En navegador se abre para verlo/descargarlo; en la APK se envía por correo.
 

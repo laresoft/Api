@@ -688,6 +688,17 @@ button:disabled {
   color: #1a6273;
 }
 
+.filtro-categoria {
+  margin: 0 0 12px;
+}
+
+.filtro-categoria-total {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #217dbb;
+}
+
 /* Balance en tarjetas horizontales */
 .balance-tarjetas {
   display: flex;
@@ -1587,6 +1598,10 @@ button:disabled {
 
   .balance-anual-fila.futuro {
     color: #6e7c89;
+  }
+
+  .filtro-categoria-total {
+    color: #79b8ff;
   }
 
   .balance-tarjeta .etiqueta,

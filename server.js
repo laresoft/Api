@@ -21,6 +21,11 @@ const app = express();
 // En la nube (Render) el puerto lo asigna la plataforma; en local usamos 3000
 const port = process.env.PORT || 3000;
 
+const CATEGORIAS_FIJAS = ['Vivienda', 'Seguros', 'Electricidad', 'Agua', 'Internet', 'Celular'];
+const CATEGORIAS_SEMIFIJAS = ['Alimentación', 'Auto', 'Transporte', 'Salud', 'Higiene'];
+const CATEGORIAS_OCASIONALES = ['Salidas', 'Entretenimiento', 'Ahorro', 'Fondo Emergencia', 'Ropa', 'Zapatos', 'Otros'];
+const CATEGORIAS_GASTOS = [...CATEGORIAS_FIJAS, ...CATEGORIAS_SEMIFIJAS, ...CATEGORIAS_OCASIONALES];
+
 // middlewares
 app.use(cors());
 app.use(express.json());
@@ -952,16 +957,12 @@ app.post('/gastos', requerirAuth, async (req, res) => {
 
   if (!validarFecha(fecha, res)) return;
 
-  const categoriasFijas = ['Vivienda', 'Seguros', 'Electricidad', 'Agua', 'Internet', 'Celular'];
-  const categoriasSemifijas = ['Alimentación', 'Auto', 'Transporte', 'Salud', 'Higiene'];
-  const categoriasOcasionales = ['Salidas', 'Entretenimiento', 'Ahorro', 'Fondo Emergencia', 'Ropa', 'Zapatos', 'Otros'];
-
   let tipo;
-  if (categoriasFijas.includes(categoria)) {
+  if (CATEGORIAS_FIJAS.includes(categoria)) {
     tipo = 'fijo';
-  } else if (categoriasSemifijas.includes(categoria)) {
+  } else if (CATEGORIAS_SEMIFIJAS.includes(categoria)) {
     tipo = 'semifijo';
-  } else if (categoriasOcasionales.includes(categoria)) {
+  } else if (CATEGORIAS_OCASIONALES.includes(categoria)) {
     tipo = 'ocasional';
   } else {
     return res.status(400).json({ error: 'Categoría no válida' });
@@ -1212,7 +1213,7 @@ app.get('/balance/anual', requerirAuth, async (req, res) => {
 
 // Validar los parámetros que comparten las dos rutas de reportes
 function parametrosReporte(req, res) {
-  const { tipo, modo, valor } = req.query;
+  const { tipo, modo, valor, categoria } = req.query;
   const formatoValor = modo === 'fecha' ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}$/;
 
   if (!['gastos', 'ingresos'].includes(tipo) || !['fecha', 'mes'].includes(modo) ||
@@ -1220,7 +1221,12 @@ function parametrosReporte(req, res) {
     res.status(400).json({ error: 'Parámetros del reporte no válidos' });
     return null;
   }
-  return { tipo, modo, valor };
+
+  if (categoria && (tipo !== 'gastos' || modo !== 'mes' || !CATEGORIAS_GASTOS.includes(categoria))) {
+    res.status(400).json({ error: 'Categoría no válida para el reporte' });
+    return null;
+  }
+  return { tipo, modo, valor, categoria: categoria || '' };
 }
 
 // Lectura breve del período, con tono de análisis económico
@@ -1586,7 +1592,7 @@ async function generarPDFResumenBalance({ mes, usuarioId, email }) {
 }
 
 // Generar el PDF en memoria: sirve tanto para descargarlo como para adjuntarlo
-async function generarPDFReporte({ tipo, modo, valor, usuarioId, email }) {
+async function generarPDFReporte({ tipo, modo, valor, categoria = '', usuarioId, email }) {
   const columnas = tipo === 'gastos'
     ? 'id, fecha, categoria, descripcion, monto, tipo'
     : 'id, fecha, descripcion, monto';
@@ -1601,8 +1607,18 @@ async function generarPDFReporte({ tipo, modo, valor, usuarioId, email }) {
     where += ` AND fecha LIKE $${params.length}`;
   }
 
+  // El filtro por categoría se aplica solo al listado de gastos; la tabla opuesta
+  // (ingresos, para el balance) conserva el período completo.
+  const filtrarCategoria = tipo === 'gastos' && modo === 'mes' && categoria;
+  const filasParams = [...params];
+  let filasWhere = where;
+  if (filtrarCategoria) {
+    filasParams.push(categoria);
+    filasWhere += ` AND categoria = $${filasParams.length}`;
+  }
+
   const consultas = [pool.query(
-    `SELECT ${columnas} FROM ${tipo}${where} ORDER BY fecha DESC, id DESC`, params
+    `SELECT ${columnas} FROM ${tipo}${filasWhere} ORDER BY fecha DESC, id DESC`, filasParams
   )];
 
   if (modo === 'mes') {
@@ -1620,7 +1636,7 @@ async function generarPDFReporte({ tipo, modo, valor, usuarioId, email }) {
     .reduce((suma, fila) => suma + Number(fila.monto), 0);
   const ahorro = tipo === 'gastos' ? sumarCategoria('Ahorro') : 0;
   const fondoEmergencia = tipo === 'gastos' ? sumarCategoria('Fondo Emergencia') : 0;
-  const periodo = modo === 'mes' ? `Mes ${valor}` : `Día ${valor}`;
+  const periodo = `${modo === 'mes' ? `Mes ${valor}` : `Día ${valor}`}${filtrarCategoria ? `  |  Categoría: ${categoria}` : ''}`;
   const emision = new Date().toISOString().slice(0, 10);
 
   return new Promise((resolve, reject) => {
@@ -1676,7 +1692,7 @@ async function generarPDFReporte({ tipo, modo, valor, usuarioId, email }) {
     doc.text(`Total: $${total.toFixed(2)}`, xMonto - 60, y, { width: 145, align: 'right' });
     y += 20;
 
-    if (tipo === 'gastos' && modo === 'mes') {
+    if (tipo === 'gastos' && modo === 'mes' && !filtrarCategoria) {
       if (y + 40 > doc.page.height - doc.page.margins.bottom) {
         doc.addPage();
         y = doc.page.margins.top;
@@ -1702,24 +1718,29 @@ async function generarPDFReporte({ tipo, modo, valor, usuarioId, email }) {
       const gastos = tipo === 'gastos' ? total : otroTotal;
 
       doc.font('Helvetica-Bold').fontSize(10);
+      if (filtrarCategoria) {
+        doc.text('Resumen del mes completo', xFecha, y); y += 16;
+      }
       doc.text(`Ingresos: $${ingresos.toFixed(2)}`, xFecha, y); y += 16;
       doc.text(`Gastos: $${gastos.toFixed(2)}`, xFecha, y); y += 16;
       doc.text(`Balance: $${(ingresos - gastos).toFixed(2)}`, xFecha, y);
 
-      y += 26;
-      doc.moveTo(xFecha, y - 12).lineTo(xFecha + ancho, y - 12).stroke();
+      if (!filtrarCategoria) {
+        y += 26;
+        doc.moveTo(xFecha, y - 12).lineTo(xFecha + ancho, y - 12).stroke();
 
-      const comentario = resumenEconomico(tipo, filas, ingresos, gastos);
-      doc.font('Helvetica').fontSize(9);
-      const alturaComentario = doc.heightOfString(comentario, { width: ancho });
+        const comentario = resumenEconomico(tipo, filas, ingresos, gastos);
+        doc.font('Helvetica').fontSize(9);
+        const alturaComentario = doc.heightOfString(comentario, { width: ancho });
 
-      if (y + alturaComentario + 20 > doc.page.height - doc.page.margins.bottom) {
-        doc.addPage();
-        y = doc.page.margins.top;
+        if (y + alturaComentario + 20 > doc.page.height - doc.page.margins.bottom) {
+          doc.addPage();
+          y = doc.page.margins.top;
+        }
+
+        doc.font('Helvetica-Bold').fontSize(10).text('Comentario', xFecha, y);
+        doc.font('Helvetica').fontSize(9).text(comentario, xFecha, y + 16, { width: ancho });
       }
-
-      doc.font('Helvetica-Bold').fontSize(10).text('Comentario', xFecha, y);
-      doc.font('Helvetica').fontSize(9).text(comentario, xFecha, y + 16, { width: ancho });
     }
 
     doc.end();
@@ -1786,9 +1807,12 @@ app.get('/reporte', requerirAuth, async (req, res) => {
       email: req.usuario.email
     });
 
+    const sufijo = parametros.categoria
+      ? `-${parametros.categoria.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+      : '';
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition',
-      `attachment; filename="reporte-${parametros.tipo}-${parametros.valor}.pdf"`);
+      `attachment; filename="reporte-${parametros.tipo}-${parametros.valor}${sufijo}.pdf"`);
     res.send(buffer);
   } catch (error) {
     console.error('Error al generar reporte:', error.message);
@@ -1806,7 +1830,10 @@ app.post('/reporte/email', requerirAuth, async (req, res) => {
   }
 
   try {
-    const nombreArchivo = `reporte-${parametros.tipo}-${parametros.valor}.pdf`;
+    const sufijo = parametros.categoria
+      ? `-${parametros.categoria.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+      : '';
+    const nombreArchivo = `reporte-${parametros.tipo}-${parametros.valor}${sufijo}.pdf`;
     const buffer = await generarPDFReporte({
       ...parametros,
       usuarioId: req.usuario.id,
