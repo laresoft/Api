@@ -313,6 +313,7 @@ const VISTAS = {
   gastos: ['registrar-gasto', 'lista-gastos'],
   ingresos: ['registrar-ingreso', 'lista-ingresos'],
   balance: ['balance'],
+  'balance-anual': ['balance-anual'],
   ajustes: ['ajustes']
 };
 
@@ -323,6 +324,7 @@ const TITULOS_HEADER = {
   gastos: 'Gastos',
   ingresos: 'Ingresos',
   balance: 'Balance Financiero',
+  'balance-anual': 'Balance Anual',
   ajustes: 'Ajustes'
 };
 
@@ -467,6 +469,11 @@ function mostrarVista(nombre = 'inicio', opciones = {}) {
   actualizarTituloHeader(nombre);
   vistaActual = nombre;
   window.scrollTo(0, 0);
+  if (nombre === 'balance-anual') cargarBalanceAnual();
+}
+
+function refrescarBalanceAnual() {
+  if (vistaActual === 'balance-anual') cargarBalanceAnual();
 }
 
 // Atrás dentro de la app: vuelve al paso anterior; en Inicio se queda ahí.
@@ -1029,6 +1036,8 @@ const resultadoIngresos = document.getElementById('resultado-ingresos');
 const btnPdfIngresos = document.getElementById('btn-pdf-ingresos');
 const mesBalance = document.getElementById('mes-balance');
 const resultadoBalance = document.getElementById('resultado-balance');
+const resultadoBalanceAnual = document.getElementById('resultado-balance-anual');
+const balanceAnualSubtitulo = document.getElementById('balance-anual-subtitulo');
 const btnPdfBalance = document.getElementById('btn-pdf-balance');
 const mensajePdfBalance = document.getElementById('mensaje-pdf-balance');
 
@@ -1293,6 +1302,7 @@ formGasto.addEventListener('submit', async (e) => {
     document.getElementById('fecha-gasto').value = fechaLocalISO();
     cargarGastos();
     calcularBalance();
+    refrescarBalanceAnual();
   } catch (error) {
     alert(error.message);
   }
@@ -1371,6 +1381,7 @@ async function eliminarGasto(id) {
     alert(data.mensaje);
     cargarGastos();
     calcularBalance();
+    refrescarBalanceAnual();
   } catch (error) {
     alert(error.message);
   }
@@ -1447,6 +1458,7 @@ async function eliminarIngreso(id) {
     alert(data.mensaje);
     cargarIngresos();
     calcularBalance();
+    refrescarBalanceAnual();
   } catch (error) {
     alert(error.message);
   }
@@ -1664,6 +1676,7 @@ formIngreso.addEventListener('submit', async (e) => {
     document.getElementById('fecha-ingreso').value = fechaLocalISO();
     cargarIngresos();
     calcularBalance();
+    refrescarBalanceAnual();
   } catch (error) {
     alert(error.message);
   }
@@ -2031,6 +2044,87 @@ async function calcularBalance() {
     `;
   } catch (error) {
     resultadoBalance.innerHTML = `<p>${error.message}</p>`;
+  }
+}
+
+// Balance Anual: utilidades netas, ahorros y fondo de emergencia mes a mes,
+// con acumulados desde enero hasta el mes actual del año en curso.
+async function cargarBalanceAnual() {
+  if (!obtenerToken() || app.classList.contains('oculto') || !resultadoBalanceAnual) return;
+
+  const anio = new Date().getFullYear();
+  const mesActual = new Date().getMonth();
+
+  try {
+    const data = await obtenerBalanceAnual(anio);
+    if (vistaActual !== 'balance-anual') return;
+    const meses = normalizarMeses(data.meses, anio);
+    const hastaHoy = meses.slice(0, mesActual + 1);
+    const acumuladoUtilidad = hastaHoy.reduce((suma, mes) => suma + mes.balance, 0);
+    const acumuladoAhorro = hastaHoy.reduce((suma, mes) => suma + Number(mes.ahorro || 0), 0);
+    const acumuladoFondo = hastaHoy.reduce((suma, mes) => suma + Number(mes.fondoEmergencia || 0), 0);
+
+    balanceAnualSubtitulo.textContent =
+      `Año ${anio} · acumulado hasta ${formatearMes(`${anio}-${String(mesActual + 1).padStart(2, '0')}`)}`;
+
+    resultadoBalanceAnual.innerHTML = `
+      <div class="balance-tarjetas balance-anual-acumulados">
+        <div class="balance-tarjeta utilidad">
+          <span class="etiqueta">Utilidad neta acumulada</span>
+          <strong>${formatearImporte(acumuladoUtilidad)}</strong>
+        </div>
+        <div class="balance-tarjeta ahorro">
+          <span class="etiqueta">Ahorro acumulado</span>
+          <strong>${formatearImporte(acumuladoAhorro)}</strong>
+        </div>
+        <div class="balance-tarjeta fondo">
+          <span class="etiqueta">Fondo de Emergencia acumulado</span>
+          <strong>${formatearImporte(acumuladoFondo)}</strong>
+        </div>
+      </div>
+      <div class="balance-anual-tabla" role="table" aria-label="Detalle mensual del balance anual">
+        <div class="balance-anual-fila balance-anual-encabezado" role="row">
+          <span role="columnheader">Mes</span>
+          <span role="columnheader">Utilidad neta</span>
+          <span role="columnheader">Ahorro</span>
+          <span role="columnheader">Fondo</span>
+          <span role="columnheader">Acumulado</span>
+        </div>
+      </div>
+    `;
+
+    const tabla = resultadoBalanceAnual.querySelector('.balance-anual-tabla');
+    let acumuladoCorrido = 0;
+
+    meses.forEach((mes, indice) => {
+      const futuro = indice > mesActual;
+      if (!futuro) acumuladoCorrido += mes.balance;
+      const fila = document.createElement('div');
+      fila.className = `balance-anual-fila${futuro ? ' futuro' : ''}`;
+      fila.setAttribute('role', 'row');
+      const celdas = [
+        MESES_CORTOS[indice],
+        ...(futuro
+          ? ['—', '—', '—', '—']
+          : [
+              formatearImporte(mes.balance),
+              formatearImporte(mes.ahorro || 0),
+              formatearImporte(mes.fondoEmergencia || 0),
+              formatearImporte(acumuladoCorrido)
+            ])
+      ];
+      celdas.forEach((texto, columna) => {
+        const celda = document.createElement('span');
+        celda.setAttribute('role', columna === 0 ? 'rowheader' : 'cell');
+        if (columna === 1) celda.className = 'valor-utilidad';
+        if (columna === 4) celda.className = 'valor-acumulado';
+        celda.textContent = texto;
+        fila.appendChild(celda);
+      });
+      tabla.appendChild(fila);
+    });
+  } catch (error) {
+    resultadoBalanceAnual.innerHTML = `<p>${error.message}</p>`;
   }
 }
 

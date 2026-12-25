@@ -737,6 +737,66 @@ button:disabled {
 
 .balance-tarjeta.ahorro strong { color: #27ae60; }
 .balance-tarjeta.fondo strong { color: #2980b9; }
+.balance-tarjeta.utilidad { background: #eaf4fb; }
+.balance-tarjeta.utilidad strong { color: #217dbb; }
+
+/* Balance Anual: acumulados y detalle mes a mes */
+.balance-anual-subtitulo {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.balance-anual-acumulados .balance-tarjeta strong {
+  font-size: clamp(0.72rem, 3vw, 1.05rem);
+}
+
+.balance-anual-tabla {
+  margin-top: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.balance-anual-fila {
+  display: grid;
+  grid-template-columns: 3.2rem repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  padding: 8px 6px;
+  border-top: 1px solid #eee;
+  font-size: clamp(0.6rem, 2.5vw, 0.78rem);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.balance-anual-fila:first-child {
+  border-top: 0;
+}
+
+.balance-anual-fila > span:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.balance-anual-encabezado {
+  background: #f2f6fa;
+  color: #555;
+  font-weight: 600;
+}
+
+.balance-anual-fila .valor-utilidad {
+  color: #217dbb;
+  font-weight: 600;
+}
+
+.balance-anual-fila .valor-acumulado {
+  font-weight: 600;
+}
+
+.balance-anual-fila.futuro {
+  color: #aaa;
+}
 
 .accion-balance-pdf {
   margin-top: 20px;
@@ -1497,6 +1557,36 @@ button:disabled {
 
   .balance-tarjeta.fondo strong {
     color: #79b8ff;
+  }
+
+  .balance-tarjeta.utilidad {
+    background: #162b3d;
+  }
+
+  .balance-tarjeta.utilidad strong,
+  .balance-anual-fila .valor-utilidad {
+    color: #79b8ff;
+  }
+
+  .balance-anual-subtitulo {
+    color: #aab6c2;
+  }
+
+  .balance-anual-tabla {
+    border-color: #3c4a59;
+  }
+
+  .balance-anual-fila {
+    border-top-color: #2b3744;
+  }
+
+  .balance-anual-encabezado {
+    background: #1c2b38;
+    color: #c2cdd8;
+  }
+
+  .balance-anual-fila.futuro {
+    color: #6e7c89;
   }
 
   .balance-tarjeta .etiqueta,
