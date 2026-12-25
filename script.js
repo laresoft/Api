@@ -1115,6 +1115,8 @@ const tecladoMontoEtiqueta = document.getElementById('teclado-monto-etiqueta');
 const tecladoMontoListo = document.getElementById('teclado-monto-listo');
 let campoMontoActivo = null;
 let campoMontoLugar = null;
+let tecladoMontoAbiertoEn = 0;
+let pendienteAperturaMonto = false;
 
 function esCelular() {
   if (esWebViewAndroid()) return true;
@@ -1157,6 +1159,7 @@ function abrirTecladoMonto(input) {
   input.blur();
   actualizarValorTecladoMonto();
   tecladoMonto.classList.remove('oculto');
+  tecladoMontoAbiertoEn = Date.now();
   // Enfocar un botón (no editable) fuerza al WebView a retirar el IME alfabético.
   tecladoMontoListo.focus({ preventScroll: true });
 }
@@ -1169,8 +1172,30 @@ function cerrarTecladoMonto() {
     }
   }
   tecladoMonto.classList.add('oculto');
+  tecladoMontoAbiertoEn = 0;
   campoMontoActivo = null;
   campoMontoLugar = null;
+}
+
+// Se llama en fase de captura al tocar un campo de monto. Cancelar el gesto acá
+// impide que el editable activo (Descripción) o su IME alfabético lo consuman,
+// y abrir el panel en el frame siguiente evita que un click residual del mismo
+// toque caiga sobre el fondo y cierre el panel recién abierto.
+function solicitarAperturaMonto(input, e) {
+  if (!esCelular()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (campoMontoActivo === input && !tecladoMonto.classList.contains('oculto')) {
+    abrirTecladoMonto(input);
+    return;
+  }
+  if (pendienteAperturaMonto) return;
+  pendienteAperturaMonto = true;
+  ocultarTecladoSistema();
+  requestAnimationFrame(() => {
+    pendienteAperturaMonto = false;
+    abrirTecladoMonto(input);
+  });
 }
 
 function pulsarTeclaMonto(tecla) {
@@ -1197,8 +1222,11 @@ tecladoMonto.addEventListener('click', (e) => {
   if (boton) pulsarTeclaMonto(boton.dataset.tecla);
 });
 tecladoMontoListo.addEventListener('click', cerrarTecladoMonto);
-tecladoMonto.addEventListener('click', (e) => {
-  if (e.target === tecladoMonto) cerrarTecladoMonto();
+tecladoMonto.addEventListener('pointerdown', (e) => {
+  // Ignoramos toques inmediatos al abrir (click/pointer residual del mismo gesto).
+  if (e.target === tecladoMonto && Date.now() - tecladoMontoAbiertoEn > 400) {
+    cerrarTecladoMonto();
+  }
 });
 
 function configurarCampoMonto(input) {
@@ -1221,16 +1249,22 @@ function configurarCampoMonto(input) {
   // Evita que el teclado del sistema se abra nunca en el celular/APK.
   input.readOnly = true;
   input.setAttribute('inputmode', 'none');
-  const abrir = (e) => {
-    e.preventDefault();
-    abrirTecladoMonto(input);
-  };
-  input.addEventListener('pointerdown', abrir);
-  input.addEventListener('click', abrir);
 }
 
 configurarCampoMonto(montoGasto);
 configurarCampoMonto(montoIngreso);
+
+// Interceptamos el toque en captura (antes del IME y del input) para que abrir el
+// numérico funcione también cuando se venía escribiendo en otro campo.
+['pointerdown', 'click'].forEach((evento) => {
+  document.addEventListener(evento, (e) => {
+    const destino = e.target;
+    const input = destino && destino.closest
+      ? destino.closest('#monto-gasto, #monto-ingreso')
+      : null;
+    if (input) solicitarAperturaMonto(input, e);
+  }, true);
+});
 
 // Manejar formulario de gasto
 formGasto.addEventListener('submit', async (e) => {
