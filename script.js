@@ -1086,8 +1086,9 @@ categoriaGasto.addEventListener('change', (e) => {
   }
 });
 
-// Campos de monto: teclado numérico en el celular y hasta 2 decimales.
-// En la APK el WebView no siempre abre el teclado al tocar un input, por eso forzamos el foco.
+// Campos de monto: en el celular se abre un teclado numérico propio dentro de la
+// app, porque el WebView de Android y algunos teclados del sistema ignoran
+// inputmode/type y muestran QWERTY aunque el input sea numérico.
 function sanearMonto(valor) {
   let texto = String(valor || '').replace(',', '.').replace(/[^\d.]/g, '');
   const punto = texto.indexOf('.');
@@ -1102,12 +1103,76 @@ function sanearMonto(valor) {
   return texto;
 }
 
+function leerMontoValido(input) {
+  const texto = sanearMonto(input.value).replace(/\.$/, '');
+  input.value = texto;
+  return /^\d+(\.\d{1,2})?$/.test(texto) && Number(texto) > 0 ? Number(texto) : null;
+}
+
+const tecladoMonto = document.getElementById('teclado-monto');
+const tecladoMontoValor = document.getElementById('teclado-monto-valor');
+const tecladoMontoEtiqueta = document.getElementById('teclado-monto-etiqueta');
+const tecladoMontoListo = document.getElementById('teclado-monto-listo');
+let campoMontoActivo = null;
+
+function esCelular() {
+  if (esWebViewAndroid()) return true;
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+  if (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return true;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function actualizarValorTecladoMonto() {
+  if (!campoMontoActivo) return;
+  campoMontoActivo.value = sanearMonto(campoMontoActivo.value);
+  tecladoMontoValor.textContent = campoMontoActivo.value || '0';
+}
+
+function abrirTecladoMonto(input) {
+  campoMontoActivo = input;
+  tecladoMontoEtiqueta.textContent = input === montoGasto ? 'Monto del gasto' : 'Monto del ingreso';
+  input.blur();
+  actualizarValorTecladoMonto();
+  tecladoMonto.classList.remove('oculto');
+}
+
+function cerrarTecladoMonto() {
+  if (campoMontoActivo) {
+    campoMontoActivo.value = sanearMonto(campoMontoActivo.value).replace(/\.$/, '');
+  }
+  tecladoMonto.classList.add('oculto');
+  campoMontoActivo = null;
+}
+
+function pulsarTeclaMonto(tecla) {
+  if (!campoMontoActivo) return;
+  let valor = sanearMonto(campoMontoActivo.value);
+
+  if (tecla === 'borrar') {
+    valor = valor.slice(0, -1);
+  } else if (tecla === '.') {
+    if (!valor.includes('.')) valor = `${valor || '0'}.`;
+  } else if (/^\d$/.test(tecla)) {
+    const partes = valor.split('.');
+    if (partes.length === 2 && partes[1].length >= 2) return;
+    if (valor === '0') valor = tecla;
+    else if (partes[0].length < 12) valor += tecla;
+  }
+
+  campoMontoActivo.value = sanearMonto(valor);
+  actualizarValorTecladoMonto();
+}
+
+tecladoMonto.addEventListener('click', (e) => {
+  const boton = e.target.closest('button[data-tecla]');
+  if (boton) pulsarTeclaMonto(boton.dataset.tecla);
+});
+tecladoMontoListo.addEventListener('click', cerrarTecladoMonto);
+tecladoMonto.addEventListener('click', (e) => {
+  if (e.target === tecladoMonto) cerrarTecladoMonto();
+});
+
 function configurarCampoMonto(input) {
-  // Solo forzamos el foco si el toque no lo enfocó ya: llamar a focus() sobre un
-  // input enfocado hace que algunos WebView de Android muestren el teclado alfabético.
-  input.addEventListener('click', () => {
-    if (document.activeElement !== input) input.focus();
-  });
   input.addEventListener('input', () => {
     const anterior = input.value;
     const saneado = sanearMonto(anterior);
@@ -1121,12 +1186,18 @@ function configurarCampoMonto(input) {
   input.addEventListener('blur', () => {
     input.value = sanearMonto(input.value).replace(/\.$/, '');
   });
-}
 
-function leerMontoValido(input) {
-  const texto = sanearMonto(input.value).replace(/\.$/, '');
-  input.value = texto;
-  return /^\d+(\.\d{1,2})?$/.test(texto) && Number(texto) > 0 ? Number(texto) : null;
+  if (!esCelular()) return;
+
+  // Evita que el teclado del sistema se abra nunca en el celular/APK.
+  input.readOnly = true;
+  input.setAttribute('inputmode', 'none');
+  const abrir = (e) => {
+    e.preventDefault();
+    abrirTecladoMonto(input);
+  };
+  input.addEventListener('pointerdown', abrir);
+  input.addEventListener('click', abrir);
 }
 
 configurarCampoMonto(montoGasto);
@@ -1352,6 +1423,10 @@ async function configurarBotonAtras() {
   if (!pluginApp || typeof pluginApp.addListener !== 'function') return;
 
   await pluginApp.addListener('backButton', () => {
+    if (!tecladoMonto.classList.contains('oculto')) {
+      cerrarTecladoMonto();
+      return;
+    }
     if (!modalConfirmarCierre.classList.contains('oculto')) {
       cerrarConfirmarCierre();
       return;

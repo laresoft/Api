@@ -451,6 +451,31 @@
     </div>
   </div>
 
+  <!-- Teclado numérico propio para los campos de monto en celulares -->
+  <div id="teclado-monto" class="oculto" role="dialog" aria-modal="true" aria-label="Teclado numérico">
+    <div class="teclado-monto-panel">
+      <div class="teclado-monto-cabecera">
+        <span id="teclado-monto-etiqueta">Monto</span>
+        <strong id="teclado-monto-valor">0</strong>
+      </div>
+      <div class="teclado-monto-grilla">
+        <button type="button" data-tecla="1">1</button>
+        <button type="button" data-tecla="2">2</button>
+        <button type="button" data-tecla="3">3</button>
+        <button type="button" data-tecla="4">4</button>
+        <button type="button" data-tecla="5">5</button>
+        <button type="button" data-tecla="6">6</button>
+        <button type="button" data-tecla="7">7</button>
+        <button type="button" data-tecla="8">8</button>
+        <button type="button" data-tecla="9">9</button>
+        <button type="button" data-tecla=".">.</button>
+        <button type="button" data-tecla="0">0</button>
+        <button type="button" data-tecla="borrar" aria-label="Borrar último dígito">⌫</button>
+      </div>
+      <button type="button" id="teclado-monto-listo">Listo</button>
+    </div>
+  </div>
+
   <!-- Pie de página: navegación disponible en todas las vistas con sesión -->
   <footer id="barra-footer" class="oculto">
     <button type="button" id="btn-footer-inicio" class="btn-footer">

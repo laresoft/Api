@@ -870,6 +870,83 @@ button:disabled {
   color: #217dbb;
 }
 
+/* Teclado numérico propio para montos en celulares */
+#teclado-monto {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 32, 45, 0.6);
+  animation: aparecer-fondo-modal 0.15s ease-out;
+}
+
+.teclado-monto-panel {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+  animation: flotar-modal 0.18s ease-out;
+}
+
+.teclado-monto-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px 10px;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.teclado-monto-cabecera strong {
+  color: #203546;
+  font-size: 1.25rem;
+}
+
+.teclado-monto-grilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.teclado-monto-grilla button,
+#teclado-monto-listo {
+  min-height: 50px;
+  border: 1px solid #d7e1ea;
+  border-radius: 10px;
+  background: #f2f6fa;
+  color: #203546;
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.teclado-monto-grilla button:active,
+#teclado-monto-listo:active {
+  background: #dce8f2;
+}
+
+#teclado-monto-listo {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 46px;
+  background: #2c3e50;
+  border-color: #2c3e50;
+  color: #fff;
+  font-size: 1rem;
+}
+
+#teclado-monto-listo:active {
+  background: #1f2d3b;
+}
+
 /* Pie de página con la misma paleta del encabezado */
 #barra-footer {
   position: fixed;
@@ -1211,6 +1288,42 @@ button:disabled {
   body {
     background: #11161c;
     color: #e6edf3;
+  }
+
+  #teclado-monto {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .teclado-monto-panel {
+    background: #1c242d;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .teclado-monto-cabecera,
+  .teclado-monto-cabecera strong {
+    color: #e6edf3;
+  }
+
+  .teclado-monto-grilla button,
+  #teclado-monto-listo {
+    background: #2b3744;
+    border-color: #3c4a59;
+    color: #e6edf3;
+  }
+
+  .teclado-monto-grilla button:active,
+  #teclado-monto-listo:active {
+    background: #3a4a5a;
+  }
+
+  #teclado-monto-listo {
+    background: #3498db;
+    border-color: #3498db;
+    color: #fff;
+  }
+
+  #teclado-monto-listo:active {
+    background: #217dbb;
   }
 
   header {
