@@ -930,24 +930,6 @@ button:disabled {
   caret-color: transparent;
 }
 
-#teclado-monto-limpiar {
-  padding: 0 14px;
-  border: 1px solid #d7e1ea;
-  border-radius: 10px;
-  background: #f2f6fa;
-  color: #217dbb;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#teclado-monto-limpiar:active {
-  background: #dce8f2;
-}
-
 .teclado-monto-grilla {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1352,21 +1334,15 @@ button:disabled {
   }
 
   .teclado-monto-grilla button,
-  #teclado-monto-listo,
-  #teclado-monto-limpiar {
+  #teclado-monto-listo {
     background: #2b3744;
     border-color: #3c4a59;
     color: #e6edf3;
   }
 
   .teclado-monto-grilla button:active,
-  #teclado-monto-listo:active,
-  #teclado-monto-limpiar:active {
+  #teclado-monto-listo:active {
     background: #3a4a5a;
-  }
-
-  #teclado-monto-limpiar {
-    color: #9acbff;
   }
 
   #teclado-monto-listo {

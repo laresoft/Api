@@ -1159,10 +1159,6 @@ function cerrarTecladoMonto() {
 
 function pulsarTeclaMonto(tecla) {
   if (!campoMontoActivo) return;
-  if (tecla === 'limpiar') {
-    campoMontoActivo.value = '';
-    return;
-  }
   let valor = sanearMonto(campoMontoActivo.value);
 
   if (tecla === 'borrar') {
