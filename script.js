@@ -1128,11 +1128,25 @@ function actualizarValorTecladoMonto() {
   campoMontoActivo.value = sanearMonto(campoMontoActivo.value);
 }
 
+// Si el foco estaba en otro campo editable (por ejemplo Descripción), el teclado
+// alfabético del sistema se queda abierto aunque el input de monto no haya recibido
+// el foco (el toque se cancela con preventDefault). Lo cerramos explícitamente.
+function ocultarTecladoSistema() {
+  let activo = document.activeElement;
+  while (activo && activo !== document.body && typeof activo.blur === 'function') {
+    activo.blur();
+    if (document.activeElement === activo) break;
+    activo = document.activeElement;
+  }
+}
+
 function abrirTecladoMonto(input) {
+  ocultarTecladoSistema();
   if (campoMontoActivo && campoMontoActivo !== input) cerrarTecladoMonto();
   if (campoMontoActivo === input && !tecladoMonto.classList.contains('oculto')) {
     // Tocar el campo visible arriba del teclado: seguimos en modo numérico, sin QWERTY.
-    input.blur();
+    ocultarTecladoSistema();
+    tecladoMontoListo.focus({ preventScroll: true });
     return;
   }
   campoMontoActivo = input;
@@ -1143,6 +1157,8 @@ function abrirTecladoMonto(input) {
   input.blur();
   actualizarValorTecladoMonto();
   tecladoMonto.classList.remove('oculto');
+  // Enfocar un botón (no editable) fuerza al WebView a retirar el IME alfabético.
+  tecladoMontoListo.focus({ preventScroll: true });
 }
 
 function cerrarTecladoMonto() {
