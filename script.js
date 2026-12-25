@@ -1103,7 +1103,11 @@ function sanearMonto(valor) {
 }
 
 function configurarCampoMonto(input) {
-  input.addEventListener('click', () => input.focus());
+  // Solo forzamos el foco si el toque no lo enfocó ya: llamar a focus() sobre un
+  // input enfocado hace que algunos WebView de Android muestren el teclado alfabético.
+  input.addEventListener('click', () => {
+    if (document.activeElement !== input) input.focus();
+  });
   input.addEventListener('input', () => {
     const anterior = input.value;
     const saneado = sanearMonto(anterior);
