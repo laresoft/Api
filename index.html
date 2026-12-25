@@ -454,9 +454,14 @@
   <!-- Teclado numérico propio para los campos de monto en celulares -->
   <div id="teclado-monto" class="oculto" role="dialog" aria-modal="true" aria-label="Teclado numérico">
     <div class="teclado-monto-panel">
-      <div class="teclado-monto-cabecera">
-        <span id="teclado-monto-etiqueta">Monto</span>
-        <strong id="teclado-monto-valor">0</strong>
+      <div id="teclado-monto-campo">
+        <label id="teclado-monto-etiqueta" for="monto-gasto">Monto del gasto</label>
+        <div class="teclado-monto-fila">
+          <div id="teclado-monto-entrada">
+            <!-- El input real se mueve acá mientras el teclado está abierto -->
+          </div>
+          <button type="button" id="teclado-monto-limpiar" data-tecla="limpiar">Limpiar</button>
+        </div>
       </div>
       <div class="teclado-monto-grilla">
         <button type="button" data-tecla="1">1</button>

@@ -892,19 +892,60 @@ button:disabled {
   animation: flotar-modal 0.18s ease-out;
 }
 
-.teclado-monto-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 4px 8px 10px;
+#teclado-monto-campo {
+  padding: 2px 2px 12px;
+}
+
+#teclado-monto-campo label {
+  display: block;
+  margin-bottom: 6px;
   color: #555;
   font-size: 0.9rem;
 }
 
-.teclado-monto-cabecera strong {
+.teclado-monto-fila {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#teclado-monto-entrada {
+  flex: 1;
+  min-width: 0;
+}
+
+#teclado-monto-entrada input,
+#teclado-monto-entrada input[readonly] {
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border: 2px solid #3498db;
+  border-radius: 10px;
+  background: #fff;
   color: #203546;
-  font-size: 1.25rem;
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  box-sizing: border-box;
+  caret-color: transparent;
+}
+
+#teclado-monto-limpiar {
+  padding: 0 14px;
+  border: 1px solid #d7e1ea;
+  border-radius: 10px;
+  background: #f2f6fa;
+  color: #217dbb;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#teclado-monto-limpiar:active {
+  background: #dce8f2;
 }
 
 .teclado-monto-grilla {
@@ -1299,21 +1340,33 @@ button:disabled {
     box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6);
   }
 
-  .teclado-monto-cabecera,
-  .teclado-monto-cabecera strong {
+  #teclado-monto-campo label {
+    color: #c2cdd8;
+  }
+
+  #teclado-monto-entrada input,
+  #teclado-monto-entrada input[readonly] {
+    background: #16202a;
+    border-color: #3498db;
     color: #e6edf3;
   }
 
   .teclado-monto-grilla button,
-  #teclado-monto-listo {
+  #teclado-monto-listo,
+  #teclado-monto-limpiar {
     background: #2b3744;
     border-color: #3c4a59;
     color: #e6edf3;
   }
 
   .teclado-monto-grilla button:active,
-  #teclado-monto-listo:active {
+  #teclado-monto-listo:active,
+  #teclado-monto-limpiar:active {
     background: #3a4a5a;
+  }
+
+  #teclado-monto-limpiar {
+    color: #9acbff;
   }
 
   #teclado-monto-listo {

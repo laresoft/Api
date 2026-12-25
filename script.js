@@ -1110,10 +1110,11 @@ function leerMontoValido(input) {
 }
 
 const tecladoMonto = document.getElementById('teclado-monto');
-const tecladoMontoValor = document.getElementById('teclado-monto-valor');
+const tecladoMontoEntrada = document.getElementById('teclado-monto-entrada');
 const tecladoMontoEtiqueta = document.getElementById('teclado-monto-etiqueta');
 const tecladoMontoListo = document.getElementById('teclado-monto-listo');
 let campoMontoActivo = null;
+let campoMontoLugar = null;
 
 function esCelular() {
   if (esWebViewAndroid()) return true;
@@ -1125,12 +1126,20 @@ function esCelular() {
 function actualizarValorTecladoMonto() {
   if (!campoMontoActivo) return;
   campoMontoActivo.value = sanearMonto(campoMontoActivo.value);
-  tecladoMontoValor.textContent = campoMontoActivo.value || '0';
 }
 
 function abrirTecladoMonto(input) {
+  if (campoMontoActivo && campoMontoActivo !== input) cerrarTecladoMonto();
+  if (campoMontoActivo === input && !tecladoMonto.classList.contains('oculto')) {
+    // Tocar el campo visible arriba del teclado: seguimos en modo numérico, sin QWERTY.
+    input.blur();
+    return;
+  }
   campoMontoActivo = input;
+  campoMontoLugar = { padre: input.parentElement, siguiente: input.nextSibling };
   tecladoMontoEtiqueta.textContent = input === montoGasto ? 'Monto del gasto' : 'Monto del ingreso';
+  tecladoMontoEtiqueta.htmlFor = input.id;
+  tecladoMontoEntrada.appendChild(input);
   input.blur();
   actualizarValorTecladoMonto();
   tecladoMonto.classList.remove('oculto');
@@ -1139,13 +1148,21 @@ function abrirTecladoMonto(input) {
 function cerrarTecladoMonto() {
   if (campoMontoActivo) {
     campoMontoActivo.value = sanearMonto(campoMontoActivo.value).replace(/\.$/, '');
+    if (campoMontoLugar && campoMontoLugar.padre) {
+      campoMontoLugar.padre.insertBefore(campoMontoActivo, campoMontoLugar.siguiente);
+    }
   }
   tecladoMonto.classList.add('oculto');
   campoMontoActivo = null;
+  campoMontoLugar = null;
 }
 
 function pulsarTeclaMonto(tecla) {
   if (!campoMontoActivo) return;
+  if (tecla === 'limpiar') {
+    campoMontoActivo.value = '';
+    return;
+  }
   let valor = sanearMonto(campoMontoActivo.value);
 
   if (tecla === 'borrar') {
@@ -1206,6 +1223,7 @@ configurarCampoMonto(montoIngreso);
 // Manejar formulario de gasto
 formGasto.addEventListener('submit', async (e) => {
   e.preventDefault();
+  cerrarTecladoMonto();
 
   const fecha = document.getElementById('fecha-gasto').value;
   const categoria = categoriaGasto.value;
@@ -1579,6 +1597,7 @@ btnPdfBalance.addEventListener('click', descargarResumenBalance);
 // Manejar formulario de ingreso
 formIngreso.addEventListener('submit', async (e) => {
   e.preventDefault();
+  cerrarTecladoMonto();
 
   const fecha = document.getElementById('fecha-ingreso').value;
   const descripcion = descripcionIngreso.value;
