@@ -1,7 +1,7 @@
 // Service Worker básico: guarda la interfaz en caché para que cargue rápido.
 // Los datos siguen viniendo siempre de la API (no se guardan aquí).
 
-const NOMBRE_CACHE = 'cuentas-v65';
+const NOMBRE_CACHE = 'cuentas-v66';
 const ARCHIVOS = ['/', '/index.html', '/style.css', '/script.js', '/manifest.webmanifest',
                   '/icon-192.png', '/icon-512.png'];
 
@@ -30,9 +30,15 @@ self.addEventListener('fetch', (evento) => {
       url.pathname.startsWith('/reporte') || url.pathname.startsWith('/login') ||
       url.pathname.startsWith('/registro')) return;
 
+  // Network-first: siempre trae la versión más nueva de la interfaz cuando hay
+  // conexión, y usa la copia cacheada solo si falla la red (offline).
   evento.respondWith(
-    caches.match(evento.request).then(respuesta =>
-      respuesta || fetch(evento.request)
-    )
+    fetch(evento.request).then(respuesta => {
+      if (respuesta.ok) {
+        const copia = respuesta.clone();
+        caches.open(NOMBRE_CACHE).then(cache => cache.put(evento.request, copia));
+      }
+      return respuesta;
+    }).catch(() => caches.match(evento.request))
   );
 });
