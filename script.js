@@ -2180,8 +2180,7 @@ async function cargarBalanceAnual() {
       celdas.forEach((texto, columna) => {
         const celda = document.createElement('span');
         celda.setAttribute('role', columna === 0 ? 'rowheader' : 'cell');
-        if (columna === 1) celda.className = 'valor-utilidad';
-        if (columna === 4) celda.className = 'valor-acumulado';
+        if (columna === 1) celda.className = 'valor-utilidad' + (mes.balance < 0 ? ' negativo' : '');        if (columna === 4) celda.className = 'valor-acumulado';
         celda.textContent = texto;
         fila.appendChild(celda);
       });

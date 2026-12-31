@@ -801,6 +801,11 @@ button:disabled {
   font-weight: 600;
 }
 
+.balance-anual-fila .valor-utilidad-negativo {
+  color: #e74c3c;
+  font-weight: 600;
+}
+
 .balance-anual-fila .valor-acumulado {
   font-weight: 600;
 }
