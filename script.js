@@ -2091,7 +2091,7 @@ async function calcularBalance() {
         </div>
         <div class="balance-tarjeta total ${esPositivo ? 'positivo' : 'negativo'}">
           <span class="etiqueta">Balance</span>
-          <strong>$${data.balance.toFixed(2)}</strong>
+          <strong>$${Math.abs(data.balance).toFixed(2)}</strong>
           <small>${esPositivo ? '✅ Positivo' : '⚠️ Negativo'}</small>
         </div>
       </div>

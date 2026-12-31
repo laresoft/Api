@@ -102,7 +102,7 @@ Abajo queda una barra fija con el mismo estilo del encabezado y cuatro botones: 
 
 ### Ahorro y Fondo Emergencia
 
-Las categorías `Ahorro` y `Fondo Emergencia` se registran como cualquier otro gasto: quedan en `gastos`, aparecen en la lista, se pueden eliminar y entran en los PDF de Gastos. En **Balance Financiero** se siguen mostrando debajo de las tres tarjetas como dos totales del mes seleccionado; son solo informativos y no cambian el balance calculado. La tabla temporal `ahorros` se eliminó al arrancar y sus registros se devolvieron a `gastos`.
+Las categorías `Ahorro` y `Fondo Emergencia` se registran como cualquier otro gasto: quedan en `gastos`, aparecen en la lista, se pueden eliminar y entran en los PDF de Gastos. En **Balance Financiero** se siguen mostrando debajo de las tres tarjetas como dos totales del mes seleccionado; son solo informativos y no cambian el balance calculado. La tarjeta **Balance** se pinta de rojo con `⚠️ Negativo` cuando el resultado es negativo, pero muestra el importe **sin signo menos** (valor absoluto, pedido del usuario). La tabla temporal `ahorros` se eliminó al arrancar y sus registros se devolvieron a `gastos`.
 
 **Balance Anual** (cuarta tarjeta de Servicios) muestra, del año actual y sin selector de mes, tres tarjetas con la **utilidad neta**, el **ahorro** y el **Fondo de Emergencia acumulados desde enero hasta el mes en curso**, y debajo una tabla mes a mes con la utilidad neta, el ahorro, el fondo y el acumulado progresivo (los meses futuros se marcan con `—`). La utilidad neta se muestra siempre en azul. Usa los mismos datos de `GET /balance/anual?anio=YYYY` y se actualiza al entrar y después de registrar o eliminar gastos e ingresos.
 
@@ -155,7 +155,7 @@ La PWA ya está preparada (`manifest.webmanifest`, `sw.js`, iconos). La forma re
 
 El workflow regenera el proyecto Android, aplica el parche de WebAuthn desde `scripts/parchear-android.js`, firma con un keystore guardado como secrets y deja el APK firmado. No hace falta JDK ni SDK en tu PC.
 
-> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v66`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias: esta vez se agregó `@capacitor/app` para cerrar la app y manejar el botón Atrás, así que **sí hay que instalar la APK nueva** para esas dos funciones.
+> Como la APK solo muestra la página de Render, **no hay que recompilarla** al cambiar la interfaz o agregar usuarios. El service worker se actualiza solo (cache actual: `cuentas-v67`, definido en `sw.js`). Solo volvé a compilar si cambia `capacitor.config.json`, el parche nativo o las dependencias: esta vez se agregó `@capacitor/app` para cerrar la app y manejar el botón Atrás, así que **sí hay que instalar la APK nueva** para esas dos funciones.
 
 ### Huella y WebAuthn en la APK
 
