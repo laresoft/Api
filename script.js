@@ -2133,7 +2133,7 @@ async function cargarBalanceAnual() {
 
     resultadoBalanceAnual.innerHTML = `
       <div class="balance-tarjetas balance-anual-acumulados">
-        <div class="balance-tarjeta utilidad">
+        <div class="balance-tarjeta utilidad${acumuladoUtilidad < 0 ? ' negativo' : ''}">
           <span class="etiqueta">Utilidad neta acumulada</span>
           <strong>${formatearImporte(acumuladoUtilidad)}</strong>
         </div>
@@ -2180,7 +2180,7 @@ async function cargarBalanceAnual() {
       celdas.forEach((texto, columna) => {
         const celda = document.createElement('span');
         celda.setAttribute('role', columna === 0 ? 'rowheader' : 'cell');
-        if (columna === 1) celda.className = 'valor-utilidad' + (mes.balance < 0 ? ' negativo' : '');        if (columna === 4) celda.className = 'valor-acumulado';
+        if (columna === 1) celda.className = 'valor-utilidad' + (mes.balance < 0 ? ' negativo' : '');        if (columna === 4) celda.className = 'valor-acumulado' + (acumuladoCorrido < 0 ? ' negativo' : '');
         celda.textContent = texto;
         fila.appendChild(celda);
       });
