@@ -755,6 +755,10 @@ button:disabled {
   background: #fdedec;
 }
 
+.balance-tarjeta.utilidad.negativo strong {
+  color: #c0392b;
+}
+
 /* Balance Anual: acumulados y detalle mes a mes */
 .balance-anual-subtitulo {
   margin: 4px 0 0;
@@ -805,8 +809,8 @@ button:disabled {
   font-weight: 600;
 }
 
-.balance-anual-fila .valor-utilidad-negativo {
-  color: #e74c3c;
+.balance-anual-fila .valor-utilidad.negativo {
+  color: #c0392b;
   font-weight: 600;
 }
 
@@ -815,7 +819,7 @@ button:disabled {
 }
 
 .balance-anual-fila .valor-acumulado.negativo {
-  color: #e74c3c;
+  color: #c0392b;
   font-weight: 600;
 }
 
@@ -1595,6 +1599,12 @@ button:disabled {
 
   .balance-tarjeta.utilidad.negativo {
     background: #3a1d1d;
+  }
+
+  .balance-tarjeta.utilidad.negativo strong,
+  .balance-anual-fila .valor-utilidad.negativo,
+  .balance-anual-fila .valor-acumulado.negativo {
+    color: #ff7b72;
   }
 
   .balance-anual-subtitulo {
