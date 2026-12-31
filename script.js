@@ -1822,6 +1822,12 @@ function formatearImporte(valor) {
   return `${numero < 0 ? '-' : ''}$${Math.abs(numero).toFixed(2)}`;
 }
 
+// Igual que formatearImporte, pero sin signo menos: el color rojo ya indica
+// que la utilidad neta es negativa (pedido del usuario en Balance Anual).
+function formatearImporteSinSigno(valor) {
+  return `$${Math.abs(Number(valor) || 0).toFixed(2)}`;
+}
+
 function formatearImporteCorto(valor) {
   const numero = Number(valor) || 0;
   const signo = numero < 0 ? '-' : '';
@@ -2135,7 +2141,7 @@ async function cargarBalanceAnual() {
       <div class="balance-tarjetas balance-anual-acumulados">
         <div class="balance-tarjeta utilidad${acumuladoUtilidad < 0 ? ' negativo' : ''}">
           <span class="etiqueta">Utilidad neta acumulada</span>
-          <strong>${formatearImporte(acumuladoUtilidad)}</strong>
+          <strong>${formatearImporteSinSigno(acumuladoUtilidad)}</strong>
         </div>
         <div class="balance-tarjeta ahorro">
           <span class="etiqueta">Ahorro acumulado</span>
@@ -2171,10 +2177,10 @@ async function cargarBalanceAnual() {
         ...(futuro
           ? ['—', '—', '—', '—']
           : [
-              formatearImporte(mes.balance),
+              formatearImporteSinSigno(mes.balance),
               formatearImporte(mes.ahorro || 0),
               formatearImporte(mes.fondoEmergencia || 0),
-              formatearImporte(acumuladoCorrido)
+              formatearImporteSinSigno(acumuladoCorrido)
             ])
       ];
       celdas.forEach((texto, columna) => {
